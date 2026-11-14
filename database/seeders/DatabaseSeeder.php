@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         Fmu::factory()->create([
             'name' => 'Mesba Hossein',
             'email' => 'me@me.com',
-            'password' => Hash::make('SecurePass123!'),
+            'password' => Hash::make('123456'),
         ]);
 
         // 5 more FMU accounts
@@ -59,7 +59,7 @@ class DatabaseSeeder extends Seeder
             Fmu::factory()->create([
                 'name' => $fmuNames[$i],
                 'email' => $fmuEmails[$i],
-                'password' => Hash::make('SecurePass123!'),
+                'password' => Hash::make('123456'),
             ]);
         }
 

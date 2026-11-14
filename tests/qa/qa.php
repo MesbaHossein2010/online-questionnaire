@@ -132,7 +132,7 @@ $tmpAns->delete(); $tmpSub->delete(); $tmpQ->delete(); $tmpForm->delete(); $tmpF
 echo "\n── 9. Auth ──\n";
 $authFmu = Fmu::where('email', 'me@me.com')->first();
 check('me@me.com exists', $authFmu !== null);
-check('me@me.com password verifiable', Hash::check('SecurePass123!', $authFmu->password));
+check('me@me.com password verifiable', Hash::check('123456', $authFmu->password));
 
 // ── 10. Routes ──
 echo "\n── 10. Routes ──\n";
