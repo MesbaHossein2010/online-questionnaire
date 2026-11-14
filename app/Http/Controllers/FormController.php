@@ -2,75 +2,121 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Fmu;
 use App\Models\Form;
+use App\Models\Fmu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class FormController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $userModel = GetUserInfo();
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
 
-        if (!$userModel) {
-            abort(403);
-        }
+        $forms = $fmu->forms()->withCount('submissions')->latest()->get();
 
-        $forms = $userModel->forms()->get();
-        $userName = $userModel->name;
-
-        return view('forms.index', compact('forms', 'userName'));
+        return view('forms.index', [
+            'forms' => $forms,
+            'userName' => $fmu->name,
+        ]);
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('forms.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
+            'max_time' => 'nullable|integer|min:1|max:480',
+        ]);
+
+        $form = $fmu->forms()->create([
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'max_time' => $validated['max_time'] ?? null,
+            'unique_link' => 'form-' . $fmu->id . '-' . Str::lower(Str::slug($validated['title'])) . '-' . Str::random(16),
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('dashboard.forms.edit', ['id' => $form->id])
+            ->with('success', 'فرم با موفقیت ایجاد شد');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        //
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
+
+        $form = $fmu->forms()->findOrFail($id);
+
+        $form->load('questions', 'submissions.answers.question');
+
+        return view('forms.show', compact('form'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        //
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
+
+        $form = $fmu->forms()->findOrFail($id);
+
+        $form->load('questions');
+
+        return view('forms.edit', compact('form'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        //
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
+
+        $form = $fmu->forms()->findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
+            'max_time' => 'nullable|integer|min:1|max:480',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $form->update($validated);
+
+        return redirect()->route('dashboard.forms.edit', ['id' => $id])
+            ->with('success', 'فرم با موفقیت به‌روزرسانی شد');
+    }
+
+    public function destroy(string $id)
+    {
+        $fmu = GetUserInfo();
+        if (!$fmu) abort(403);
+
+        $form = $fmu->forms()->findOrFail($id);
+
+        $form->delete();
+
+        return redirect()->route('dashboard.index')->with('success', 'فرم حذف شد');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Public: show form by unique link (no auth required).
      */
-    public function destroy(string $id)
+    public function publicShow(string $uniqueLink)
     {
-        //
+        $form = Form::where('unique_link', $uniqueLink)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $form->load('questions');
+
+        return view('submissions.intro', compact('form'));
     }
 }

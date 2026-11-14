@@ -13,16 +13,58 @@ class AnswerFactory extends Factory
 
     public function definition()
     {
+        $valueType = $this->faker->randomElement(['string', 'number', 'array']);
+
+        $answerValue = match($valueType) {
+            'string' => $this->faker->randomElement([
+                'سودا من',
+                'بسیار راضی بودم',
+                'باید بهبود یابد',
+                'ممنون از خدمات خوب شما',
+                $this->faker->sentence(),
+            ]),
+            'number' => $this->faker->numberBetween(1, 5),
+            'array' => $this->faker->randomElements(
+                ['گزینه ۱', 'گزینه ۲', 'گزینه ۳', 'گزینه ۴'],
+                $this->faker->numberBetween(1, 3),
+                true
+            ),
+        };
+
         return [
             'submission_id' => Submission::factory(),
             'question_id' => Question::factory(),
-            'answer_value' => $this->faker->randomElement([
-                $this->faker->sentence,
-                $this->faker->numberBetween(1,5),
-                json_encode($this->faker->randomElements(['Option A','Option B','Option C'], 2, true))
-            ]),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'answer_value' => $answerValue,
         ];
+    }
+
+    public function textAnswer()
+    {
+        return $this->state([
+            'answer_value' => fn() => $this->faker->randomElement([
+                'جواب متنی خوب',
+                'بسیار عالی بود',
+                'نیاز به بهبود دارد',
+                $this->faker->sentence(),
+            ]),
+        ]);
+    }
+
+    public function numberAnswer()
+    {
+        return $this->state([
+            'answer_value' => fn() => $this->faker->numberBetween(1, 5),
+        ]);
+    }
+
+    public function arrayAnswer()
+    {
+        return $this->state([
+            'answer_value' => fn() => $this->faker->randomElements(
+                ['گزینه ۱', 'گزینه ۲', 'گزینه ۳'],
+                $this->faker->numberBetween(1, 2),
+                true
+            ),
+        ]);
     }
 }

@@ -14,12 +14,22 @@ class SubmissionFactory extends Factory
     {
         return [
             'form_id' => Form::factory(),
-            'submitted_at' => $this->faker->dateTimeBetween('-1 month', 'now'),
-            'ip' => $this->faker->ipv4,
-            'user_agent' => $this->faker->userAgent,
-            'completed' => $this->faker->randomElement(['yes','no']),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'submitted_at' => $this->faker->dateTimeBetween('-60 days', 'now'),
+            'ip' => $this->faker->ipv4(),
+            'user_agent' => $this->faker->userAgent(),
+            'referer' => $this->faker->optional()->url(),
+            'meta' => null,
+            'completed' => $this->faker->randomElement(['yes', 'no']),
         ];
+    }
+
+    public function completed()
+    {
+        return $this->state(['completed' => 'yes']);
+    }
+
+    public function incomplete()
+    {
+        return $this->state(['completed' => 'no']);
     }
 }

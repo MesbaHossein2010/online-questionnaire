@@ -1,14 +1,27 @@
 <?php
 
 use App\Models\Fmu;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 
 if (!function_exists('GetUserInfo')) {
-    function GetUserInfo()
+    function GetUserInfo(?Request $request = null)
     {
-        $token = session('user', "NoUser");
-        if ($token != 'NoUser') {
-            return Fmu::where('token', $token)->first();
+        $request = $request ?: request();
+
+        $token = $request->cookie('auth_token')
+            ?? $request->bearerToken()
+            ?? $request->header('X-Auth-Token');
+
+        if (!$token) {
+            return null;
         }
-        return null;
+
+        return Fmu::whereNotNull('token_hash')
+            ->where('token_expires_at', '>', now())
+            ->get()
+            ->first(function ($u) use ($token) {
+                return Hash::check($token, $u->token_hash);
+            });
     }
 }

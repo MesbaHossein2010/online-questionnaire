@@ -1,43 +1,44 @@
-<!-- resources/views/forms/index.blade.php -->
 @extends('layouts.app')
-
-@section('title', 'Forms')
-@section('header', 'Forms')
+@section('title', 'فرم‌های من')
+@section('header', 'فرم‌های من')
 
 @section('content')
-    <a href="{{ route('dashboard.forms.create') }}"
-       style="display:inline-block;margin-bottom:1rem;padding:0.5rem 1rem;background:#4caf50;color:#fff;border-radius:6px;text-decoration:none;transition:0.3s;">+
-        Create New Form</a>
+    <a href="{{ route('dashboard.forms.create') }}" class="btn" style="margin-bottom:1rem;">+ ایجاد فرم جدید</a>
 
-    <table>
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Form Name</th>
-            <th>Slug</th>
-            <th>Submission total</th>
-            <th>Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <!-- Example row, replace with foreach loop -->
-        @foreach($forms as $form)
+    <div class="table-wrap">
+        <table>
+            <thead>
             <tr>
-                <td>1</td>
-                <td>Sample Form</td>
-                <td>sample-form</td>
-                <td>50</td>
-                <td>
-                    <a href="{{ route('dashboard.forms.edit', ['id'=>1]) }}" style="color:#4caf50;margin-right:0.5rem;">Edit</a>
-                    <form method="POST" action="{{ route('dashboard.forms.delete', ['id'=>1]) }}"
-                          style="display:inline;">
-                        @csrf
-                        <button type="submit" style="background:none;border:none;color:#f44336;cursor:pointer;">Delete
-                        </button>
-                    </form>
-                </td>
+                <th scope="col">ردیف</th>
+                <th scope="col">عنوان فرم</th>
+                <th scope="col">لینک</th>
+                <th scope="col">تعداد ارسال‌ها</th>
+                <th scope="col">وضعیت</th>
+                <th scope="col">عملیات</th>
             </tr>
-        @endforeach
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            @forelse($forms as $form)
+                <tr>
+                    <td>{{ $form->id }}</td>
+                    <td>{{ $form->title }}</td>
+                    <td style="direction:ltr;text-align:left;font-size:0.8rem;">{{ $form->unique_link }}</td>
+                    <td>{{ $form->submissions_count }}</td>
+                    <td><span style="color:{{ $form->is_active ? '#4caf50' : '#f44336' }}">{{ $form->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
+                    <td>
+                        <a href="{{ route('dashboard.forms.edit', ['id' => $form->id]) }}" class="btn btn-sm" aria-label="ویرایش فرم {{ $form->title }}">ویرایش</a>
+                        <a href="{{ route('dashboard.forms.show', ['id' => $form->id]) }}" class="btn btn-sm" aria-label="جزئیات فرم {{ $form->title }}">جزئیات</a>
+                        <a href="{{ url('/forms/' . $form->unique_link) }}" target="_blank" class="btn btn-sm" aria-label="مطالعه فرم {{ $form->title }}">مطالعه فرم</a>
+                        <form method="POST" action="{{ route('dashboard.forms.delete', ['id' => $form->id]) }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('این فرم حذف شود؟')" aria-label="حذف فرم {{ $form->title }}">حذف</button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="6" style="text-align:center;padding:2rem;">هیچ فرمی یافت نشد</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
 @endsection

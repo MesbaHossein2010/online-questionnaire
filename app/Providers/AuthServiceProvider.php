@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
+use App\Models\Form;
+use App\Models\Question;
+use App\Policies\AnalyticsPolicy;
+use App\Policies\FormPolicy;
+use App\Policies\QuestionPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -13,7 +17,9 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        //
+        Form::class => FormPolicy::class,
+        Question::class => QuestionPolicy::class,
+        // Analytics uses Form model for authorization
     ];
 
     /**
@@ -21,6 +27,15 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->registerPolicies();
+
+        // Analytics authorization gate
+        \Illuminate\Support\Facades\Gate::define('view-analytics', function ($fmu, Form $form) {
+            return (new AnalyticsPolicy())->view($fmu, $form);
+        });
+
+        \Illuminate\Support\Facades\Gate::define('export-analytics', function ($fmu, Form $form) {
+            return (new AnalyticsPolicy())->export($fmu, $form);
+        });
     }
 }

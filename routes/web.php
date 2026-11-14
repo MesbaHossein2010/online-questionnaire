@@ -1,57 +1,84 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\SubmissionController;
+use App\Models\Form;
+use App\Models\Question;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public Form Routes
+| Route Groups
 |--------------------------------------------------------------------------
+|
+| Public routes: forms/{unique_link}/fill and form submissions
+| Auth routes: login, logout
+| Dashboard routes: forms, questions, analytics, submissions (CheckAuth)
+|
+| Rate limiters registered in AppServiceProvider boot.
 */
-Route::prefix('/forms/{slug}')->group(function () {
-    Route::get('/', fn() => view('submissions.intro'))->name('forms.intro');
-    Route::get('/fill', fn() => view('submissions.fill'))->name('forms.fill');
-    Route::post('/submit', fn() => 'submit')->name('forms.submit');
-    Route::get('/thank-you', fn() => view('submissions.thankyou'))->name('forms.thankyou');
-});
-
 
 /*
 |--------------------------------------------------------------------------
-| FMU Auth Routes
+| Public routes (no auth required)
 |--------------------------------------------------------------------------
 */
-Route::prefix('/auth')->group(function () {
-    Route::get('/login', fn() => view('auth.login'))->name('auth.login');
-    Route::post('/login', [AuthController::class, 'login'])->name('auth.login.submit');
-    Route::get('/logout', [AuthController::class, 'logout'])->name('auth.logout');
-});
-
+Route::get('/forms/create', [FormController::class, 'create'])->middleware('CheckAuth')->name('dashboard.forms.create');
+Route::get('/forms/{id}', [FormController::class, 'show'])->middleware('CheckAuth')->name('dashboard.forms.show');
+Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->middleware('CheckAuth')->name('dashboard.forms.edit');
+Route::get('/forms/{form_id}/submissions', [SubmissionController::class, 'index'])->middleware('CheckAuth')->name('dashboard.submissions');
+Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])->name('forms.public.show');
+Route::get('/forms/{unique_link}/fill', [SubmissionController::class, 'publicFill'])->name('forms.fill');
+Route::post('/forms/{unique_link}/submit', [SubmissionController::class, 'publicSubmit'])
+    ->middleware('throttle:public-form')
+    ->name('forms.submit');
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard
+| Auth routes (rate limited)
 |--------------------------------------------------------------------------
 */
-Route::prefix('/dashboard')->middleware('CheckAuth')->group(function () {
+Route::middleware(['throttle:auth'])->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/check-auth', [AuthController::class, 'checkAuth'])->name('check-auth');
+Route::get('/user', [AuthController::class, 'user'])->name('user');
 
-    Route::get('/', [FormController::class, "index"])->name('dashboard.index');
-
+/*
+|--------------------------------------------------------------------------
+| Dashboard routes (CheckAuth middleware)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['CheckAuth'])->group(function () {
     // Forms
-    Route::prefix('/forms')->group(function () {
-        Route::get('/create', fn() => view('forms.create'))->name('dashboard.forms.create');
-        Route::post('/store', fn() => 'store-form')->name('dashboard.forms.store');
-
-        Route::get('/{id}/edit', fn() => view('forms.edit'))->name('dashboard.forms.edit');
-        Route::post('/{id}/update', fn() => 'update-form')->name('dashboard.forms.update');
-        Route::delete('/{id}', fn() => 'delete-form')->name('dashboard.forms.delete');
-    });
+    Route::get('/dashboard', [FormController::class, 'index'])->name('dashboard.index');
+    Route::get('/forms', [FormController::class, 'index'])->name('dashboard.forms');
+    Route::post('/forms', [FormController::class, 'store'])->name('dashboard.forms.store');
+    Route::put('/forms/{id}', [FormController::class, 'update'])->name('dashboard.forms.update');
+    Route::delete('/forms/{id}', [FormController::class, 'destroy'])->name('dashboard.forms.destroy');
 
     // Questions
-    Route::prefix('/questions')->group(function () {
-        Route::post('/{form_id}/add', fn() => 'add-question')->name('dashboard.questions.add');
-        Route::post('/{qid}/update', fn() => 'update-question')->name('dashboard.questions.update');
-        Route::delete('/{qid}', fn() => 'delete-question')->name('dashboard.questions.delete');
-    });
+    Route::post('/forms/{form_id}/questions', [QuestionController::class, 'store'])->name('dashboard.questions.store');
+    Route::put('/questions/{question_id}', [QuestionController::class, 'update'])->name('dashboard.questions.update');
+    Route::delete('/questions/{question_id}', [QuestionController::class, 'destroy'])->name('dashboard.questions.destroy');
+    Route::get('/questions/{question_id}/duplicate', [QuestionController::class, 'duplicate'])->name('dashboard.questions.duplicate');
+    Route::post('/questions/{question_id}/duplicate', [QuestionController::class, 'duplicate'])->name('dashboard.questions.duplicate.post');
+    Route::get('/questions/{question_id}/move', [QuestionController::class, 'move'])->name('dashboard.questions.move');
+    Route::post('/questions/{question_id}/move', [QuestionController::class, 'move'])->name('dashboard.questions.move.post');
+
+    // Analytics
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('dashboard.analytics');
+    Route::get('/analytics/{form_id}', [AnalyticsController::class, 'show'])->name('dashboard.analytics.show');
+    Route::get('/analytics/{form_id}/export', [AnalyticsController::class, 'export'])->name('dashboard.analytics.export');
+
+    // Submissions
+    Route::get('/submissions/{submission_id}', [SubmissionController::class, 'show'])->name('dashboard.submissions.show');
+    Route::delete('/submissions/{submission_id}', [SubmissionController::class, 'destroy'])->name('dashboard.submissions.destroy');
 });

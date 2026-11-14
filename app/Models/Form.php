@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Form extends Model
 {
@@ -17,6 +17,9 @@ class Form extends Model
         'unique_link',
         'is_active',
     ];
+
+    // Prevent mass assignment of id, fmu_id from user input
+    protected $guarded = ['id'];
 
     public function fmu()
     {

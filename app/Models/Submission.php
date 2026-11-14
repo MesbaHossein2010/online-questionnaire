@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Submission extends Model
 {
@@ -18,6 +18,8 @@ class Submission extends Model
         'meta',
         'completed',
     ];
+
+    protected $guarded = ['id', 'form_id'];
 
     protected $casts = [
         'meta' => 'array',
