@@ -52,7 +52,7 @@ class SubmissionController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $questions = $form->questions()->get();
+        $questions = $form->questions()->get()->toArray();
 
         // Build validation rules dynamically based on question types
         $rules = $this->buildValidationRules($questions);
@@ -71,18 +71,18 @@ class SubmissionController extends Controller
             ]);
 
             foreach ($questions as $question) {
-                $fieldName = 'question_' . $question->id;
+                $fieldName = 'question_' . $question['id'];
 
                 if (!array_key_exists($fieldName, $validated)) {
                     continue;
                 }
 
                 $value = $validated[$fieldName];
-                $sanitizedValue = $this->sanitizeAnswer($value, $question->type);
+                $sanitizedValue = $this->sanitizeAnswer($value, $question['type']);
 
                 Answer::create([
                     'submission_id' => $submission->id,
-                    'question_id' => $question->id,
+                    'question_id' => $question['id'],
                     'answer_value' => $sanitizedValue,
                 ]);
             }
@@ -159,16 +159,16 @@ class SubmissionController extends Controller
         $rules = [];
 
         foreach ($questions as $q) {
-            $field = 'question_' . $q->id;
+            $field = 'question_' . $q['id'];
 
-            if ($q->is_required) {
+            if ($q['is_required']) {
                 $rules[$field] = 'required';
             } else {
                 $rules[$field] = 'nullable';
             }
 
             // Type-specific validation
-            switch ($q->type) {
+            switch ($q['type']) {
                 case 'email':
                     $rules[$field] .= '|email|max:191';
                     break;
@@ -187,7 +187,7 @@ class SubmissionController extends Controller
                     break;
                 case 'radio':
                 case 'select':
-                    $options = $q->options ?? [];
+                    $options = $q['options'] ?? [];
                     if ($options) {
                         $rules[$field] .= '|in:' . implode(',', array_map('strval', $options));
                     }
@@ -243,20 +243,38 @@ class SubmissionController extends Controller
 
         return match ($type) {
             'text', 'textarea', 'email' => is_string($value)
-                ? Str::limit(strip_tags($value), 5000, '')
+                ? Str::limit($this->escapeHtml($value), 5000, '')
                 : '',
 
             'number', 'star' => is_numeric($value) ? (float)$value : null,
 
-            'date', 'time' => is_string($value) ? $value : null,
+            'date', 'time' => is_string($value) ? $this->validateDateTime($value, $type) : null,
 
-            'radio', 'select' => is_string($value) ? $value : null,
+            'radio', 'select' => is_string($value) ? $this->escapeHtml($value) : null,
 
             'checkbox', 'priority_rearrange' => is_array($value)
-                ? array_map(fn ($v) => is_string($v) ? Str::limit(strip_tags($v), 255, '') : '', $value)
+                ? array_map(fn ($v) => is_string($v) ? $this->escapeHtml($v) : '', $value)
                 : [],
 
-            default => is_string($value) ? Str::limit(strip_tags($value), 5000, '') : null,
+            default => is_string($value) ? $this->escapeHtml($value) : null,
         };
+    }
+
+    /**
+     * Escape HTML special characters to prevent XSS.
+     */
+    private function escapeHtml(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Validate date/time string format.
+     */
+    private function validateDateTime(string $value, string $type): ?string
+    {
+        $format = $type === 'date' ? 'Y-m-d' : 'H:i';
+        $dt = DateTime::createFromFormat($format, $value);
+        return ($dt && $dt->format($format) === $value) ? $value : null;
     }
 }

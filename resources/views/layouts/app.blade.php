@@ -358,9 +358,9 @@
 <main id="main-content" class="main">
     <header>
         <h1>@yield('header', 'پیشخوان')</h1>
-        <form method="POST" action="{{ route('logout') }}">
+        <form id="logout-form" method="POST" action="{{ route('logout') }}" onsubmit="return confirm('خروج از حساب؟')">
             @csrf
-            <button type="submit" class="logout-btn">خروج</button>
+            <button type="submit" class="logout-btn" form="logout-form">خروج</button>
         </form>
     </header>
 

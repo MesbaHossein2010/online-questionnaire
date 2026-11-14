@@ -19,7 +19,7 @@ class Form extends Model
     ];
 
     // Prevent mass assignment of id, fmu_id from user input
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'fmu_id'];
 
     protected $casts = [
         'is_active' => 'boolean',

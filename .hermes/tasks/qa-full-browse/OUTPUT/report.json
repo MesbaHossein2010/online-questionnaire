@@ -1,0 +1,25 @@
+{
+  "summary": "QA Test Run: 0 passed, 2 failed, 0 bugs found, 0 fixed",
+  "bugs_found": 0,
+  "bugs_fixed": 0,
+  "test_cases_passed": 0,
+  "test_cases_failed": 2,
+  "artifacts": [],
+  "unfixed_bugs": [],
+  "test_results": [
+    {
+      "name": "GET /login renders",
+      "passed": false,
+      "details": "title=Too Many Requests",
+      "timestamp": "2026-11-14T18:34:02.485340"
+    },
+    {
+      "name": "Login page RTL",
+      "passed": false,
+      "details": "",
+      "timestamp": "2026-11-14T18:34:02.505591"
+    }
+  ],
+  "bugs_found_details": [],
+  "bugs_fixed_details": []
+}

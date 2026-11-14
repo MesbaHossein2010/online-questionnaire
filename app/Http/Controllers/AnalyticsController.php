@@ -152,7 +152,8 @@ class AnalyticsController extends Controller
             $headers[] = $q->text;
         }
 
-        $filePath = sys_get_temp_dir() . '/form-' . $id . '-' . time() . '.csv';
+        $suffix = bin2hex(random_bytes(8));
+        $filePath = sys_get_temp_dir() . '/form-' . $id . '-' . $suffix . '.csv';
         $csv = fopen($filePath, 'w');
         fputcsv($csv, $headers);
 
@@ -174,6 +175,6 @@ class AnalyticsController extends Controller
         }
         fclose($csv);
 
-        return response()->download($filePath, 'form-' . $id . '-submissions.csv');
+        return response()->download($filePath, 'form-' . $id . '-submissions.csv')->deleteFileAfterSend();
     }
 }

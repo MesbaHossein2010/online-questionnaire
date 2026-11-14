@@ -30,15 +30,20 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/forms/create', [FormController::class, 'create'])->middleware('CheckAuth')->name('dashboard.forms.create');
 Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])
-    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->middleware('throttle:public-form-view')
     ->name('forms.public.show');
 Route::get('/forms/{unique_link}/fill', [SubmissionController::class, 'publicFill'])
-    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->middleware('throttle:public-form-view')
     ->name('forms.fill');
 Route::post('/forms/{unique_link}/submit', [SubmissionController::class, 'publicSubmit'])
-    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
     ->middleware('throttle:public-form')
     ->name('forms.submit');
+Route::get('/forms/{unique_link}/thankyou', [SubmissionController::class, 'thankyou'])
+    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->name('forms.thankyou');
 
 /*
 |--------------------------------------------------------------------------

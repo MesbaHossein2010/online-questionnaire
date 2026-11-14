@@ -21,9 +21,6 @@ class CheckAuth
             ?? $request->bearerToken()
             ?? $request->header('X-Auth-Token');
 
-        // Debug: log token
-        \Illuminate\Support\Facades\Log::info('CheckAuth token', ['token' => $token ? substr($token, 0, 10) . '...' : 'null']);
-
         if (!$token) {
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json(['message' => 'Unauthenticated'], 401);

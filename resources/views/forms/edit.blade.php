@@ -183,8 +183,8 @@
             if (options.length) options.forEach((o, i) => formData.append('options[' + i + ']', o));
 
             const url = (modalMode === 'edit')
-                ? `{{ url('/dashboard/questions/') }}${editingQid}/update`
-                : `{{ url('/dashboard/questions/') }}{{ $form->id }}/add`;
+                ? `{{ url('/questions/') }}${editingQid}/update`
+                : `{{ url('/forms/') }}{{ $form->id }}/questions`;
 
             const res = await fetch(url, {
                 method: 'POST',
