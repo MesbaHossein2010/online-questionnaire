@@ -36,6 +36,7 @@ class Question extends Model
     protected $guarded = ['id', 'form_id'];
 
     protected $casts = [
+        'type' => 'string',
         'options' => 'array',
         'is_required' => 'boolean',
     ];

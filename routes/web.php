@@ -29,12 +29,14 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/forms/create', [FormController::class, 'create'])->middleware('CheckAuth')->name('dashboard.forms.create');
-Route::get('/forms/{id}', [FormController::class, 'show'])->middleware('CheckAuth')->name('dashboard.forms.show');
-Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->middleware('CheckAuth')->name('dashboard.forms.edit');
-Route::get('/forms/{form_id}/submissions', [SubmissionController::class, 'index'])->middleware('CheckAuth')->name('dashboard.submissions');
-Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])->name('forms.public.show');
-Route::get('/forms/{unique_link}/fill', [SubmissionController::class, 'publicFill'])->name('forms.fill');
+Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])
+    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
+    ->name('forms.public.show');
+Route::get('/forms/{unique_link}/fill', [SubmissionController::class, 'publicFill'])
+    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
+    ->name('forms.fill');
 Route::post('/forms/{unique_link}/submit', [SubmissionController::class, 'publicSubmit'])
+    ->where('unique_link', 'form-[0-9]+-[0-9]+-[a-z0-9]+')
     ->middleware('throttle:public-form')
     ->name('forms.submit');
 
@@ -63,6 +65,9 @@ Route::middleware(['CheckAuth'])->group(function () {
     Route::post('/forms', [FormController::class, 'store'])->name('dashboard.forms.store');
     Route::put('/forms/{id}', [FormController::class, 'update'])->name('dashboard.forms.update');
     Route::delete('/forms/{id}', [FormController::class, 'destroy'])->name('dashboard.forms.destroy');
+    Route::get('/forms/{id}', [FormController::class, 'show'])->name('dashboard.forms.show');
+    Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->name('dashboard.forms.edit');
+    Route::get('/forms/{form_id}/submissions', [SubmissionController::class, 'index'])->name('dashboard.submissions');
 
     // Questions
     Route::post('/forms/{form_id}/questions', [QuestionController::class, 'store'])->name('dashboard.questions.store');

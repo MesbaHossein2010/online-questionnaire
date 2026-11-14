@@ -74,7 +74,7 @@
     </div>
 
     <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
-        <a href="{{ route('dashboard.analytics.show', ['id' => $form->id]) }}" class="btn">مشاهده تحلیل‌ها</a>
+        <a href="{{ route('dashboard.analytics.show', ['form_id' => $form->id]) }}" class="btn">مشاهده تحلیل‌ها</a>
         <a href="{{ route('dashboard.forms.show', ['id' => $form->id]) }}" class="btn">مشاهده جزئیات</a>
         <a href="{{ route('dashboard.index') }}" class="btn btn-danger">بازگشت</a>
     </div>

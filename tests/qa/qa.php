@@ -16,10 +16,10 @@ $errors = [];
 function check(string $test, bool $condition, string $detail = ''): void {
     global $pass, $fail, $errors;
     if ($condition) {
-        $pass++;
+        $pass = ($pass ?? 0) + 1;
         echo "PASS: $test\n";
     } else {
-        $fail++;
+        $fail = ($fail ?? 0) + 1;
         $errors[] = $test;
         echo "FAIL: $test — $detail\n";
     }

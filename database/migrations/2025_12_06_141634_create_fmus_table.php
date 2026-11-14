@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('email', 191)->unique()->nullable();
             $table->string('password', 100);
-            $table->string('token', 255)->unique()->nullable(); // new token field
+            $table->string('token', 255)->unique();
             $table->text('notes')->nullable();
             $table->timestamps();
         });

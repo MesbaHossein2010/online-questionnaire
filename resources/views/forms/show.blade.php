@@ -46,7 +46,7 @@
 
     <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
         <a href="{{ url('/forms/' . $form->unique_link) }}" target="_blank" class="btn">مشاهده فرم عمومی</a>
-        <a href="{{ route('dashboard.analytics.show', ['id' => $form->id]) }}" class="btn">تحلیل‌ها</a>
+        <a href="{{ route('dashboard.analytics.show', ['form_id' => $form->id]) }}" class="btn">تحلیل‌ها</a>
         <a href="{{ route('dashboard.index') }}" class="btn btn-danger">بازگشت</a>
     </div>
 @endsection

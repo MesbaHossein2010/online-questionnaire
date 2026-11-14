@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Form;
+use App\Models\Fmu;
 use App\Models\Question;
 use App\Models\Submission;
+use App\Policies\AnalyticsPolicy;
+use App\Policies\FormPolicy;
 use Illuminate\Http\Request;
 
 class AnalyticsController extends Controller
@@ -18,7 +21,9 @@ class AnalyticsController extends Controller
         $fmu = GetUserInfo();
         if (!$fmu) abort(403);
 
-        $this->authorize('viewAny', Form::class, $fmu);
+        if (!app(AnalyticsPolicy::class)->viewAny($fmu)) {
+            abort(403);
+        }
 
         $forms = $fmu->forms()->withCount('submissions')->get();
         $totalSubmissions = $fmu->forms()->withCount('submissions')->sum('submissions_count');
@@ -49,7 +54,9 @@ class AnalyticsController extends Controller
         if (!$fmu) abort(403);
 
         $form = $fmu->forms()->findOrFail($id);
-        $this->authorize('view', $form, $fmu);
+        if (!app(FormPolicy::class)->view($fmu, $form)) {
+            abort(403);
+        }
 
         $form->load('questions');
 
@@ -133,7 +140,9 @@ class AnalyticsController extends Controller
         if (!$fmu) abort(403);
 
         $form = $fmu->forms()->findOrFail($id);
-        $this->authorize('export', $form, $fmu);
+        if (!app(AnalyticsPolicy::class)->export($fmu, $form)) {
+            abort(403);
+        }
 
         $questions = $form->questions()->get();
         $submissions = $form->submissions()->with('answers')->get();
@@ -143,7 +152,7 @@ class AnalyticsController extends Controller
             $headers[] = $q->text;
         }
 
-        $filePath = tempnam(sys_get_temp_dir(), 'export');
+        $filePath = sys_get_temp_dir() . '/form-' . $id . '-' . time() . '.csv';
         $csv = fopen($filePath, 'w');
         fputcsv($csv, $headers);
 
@@ -165,10 +174,6 @@ class AnalyticsController extends Controller
         }
         fclose($csv);
 
-        $response = response()->download($filePath, 'form-' . $id . '-submissions.csv')
-            ->header('Content-Type', 'text/csv; charset=utf-8');
-
-        unlink($filePath);
-        return $response;
+        return response()->download($filePath, 'form-' . $id . '-submissions.csv');
     }
 }

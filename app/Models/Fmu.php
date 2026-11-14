@@ -18,6 +18,10 @@ class Fmu extends Model
     // Token hash is set server-side only — never mass-assignable
     protected $guarded = ['token_hash', 'token_expires_at'];
 
+    protected $casts = [
+        'token_expires_at' => 'datetime',
+    ];
+
     public function forms()
     {
         return $this->hasMany(Form::class);

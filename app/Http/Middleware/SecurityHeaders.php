@@ -11,12 +11,19 @@ class SecurityHeaders
     {
         $response = $next($request);
 
-        return $response
-            ->header('X-Content-Type-Options', 'nosniff')
-            ->header('X-Frame-Options', 'DENY')
-            ->header('X-XSS-Protection', '0')
-            ->header('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->header('X-Permitted-Cross-Domain-Policies', 'none')
-            ->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+        $headers = [
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'DENY',
+            'X-XSS-Protection' => '0',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'X-Permitted-Cross-Domain-Policies' => 'none',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        ];
+
+        foreach ($headers as $k => $v) {
+            $response->headers->set($k, $v);
+        }
+
+        return $response;
     }
 }

@@ -49,7 +49,7 @@
                     <td>{{ $lastSub?->submitted_at?->format('Y-m-d H:i') ?? '—' }}</td>
                     <td><span style="color:{{ $form->is_active ? 'var(--accent)' : 'var(--danger)' }}">{{ $form->is_active ? 'فعال' : 'غیرفعال' }}</span></td>
                     <td>
-                        <a href="{{ route('dashboard.analytics.show', ['id' => $form->id]) }}" class="btn btn-sm" aria-label="مشاهده جزئیات تحلیل فرم {{ $form->title }}">جزئیات</a>
+                        <a href="{{ route('dashboard.analytics.show', ['form_id' => $form->id]) }}" class="btn btn-sm" aria-label="مشاهده جزئیات تحلیل فرم {{ $form->title }}">جزئیات</a>
                     </td>
                 </tr>
             @empty

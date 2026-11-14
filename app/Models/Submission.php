@@ -23,6 +23,7 @@ class Submission extends Model
 
     protected $casts = [
         'meta' => 'array',
+        'completed' => 'string',
         'submitted_at' => 'datetime',
     ];
 
