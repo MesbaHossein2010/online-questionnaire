@@ -153,28 +153,46 @@ class AnalyticsController extends Controller
         }
 
         $suffix = bin2hex(random_bytes(8));
-        $filePath = sys_get_temp_dir() . '/form-' . $id . '-' . $suffix . '.csv';
-        $csv = fopen($filePath, 'w');
-        fputcsv($csv, $headers);
-
-        foreach ($submissions as $sub) {
-            $row = [
-                $sub->id,
-                $sub->submitted_at->toDateTimeString(),
-                $sub->completed,
-            ];
-
-            $answerMap = $sub->answers->keyBy('question_id');
-            foreach ($questions as $q) {
-                $val = $answerMap->get($q->id)?->answer_value ?? '';
-                $row[] = is_array($val)
-                    ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
-                    : (string)$val;
-            }
-            fputcsv($csv, $row);
+        $dir = storage_path('app/private');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
         }
-        fclose($csv);
+        $filePath = $dir . '/form-' . $id . '-' . $suffix . '.csv';
 
-        return response()->download($filePath, 'form-' . $id . '-submissions.csv')->deleteFileAfterSend();
+        $csvFileSent = false;
+        try {
+            $csv = fopen($filePath, 'w');
+            if ($csv === false) {
+                throw new \RuntimeException("Could not open CSV file for writing: {$filePath}");
+            }
+            fputcsv($csv, $headers);
+
+            foreach ($submissions as $sub) {
+                $row = [
+                    $sub->id,
+                    $sub->submitted_at->toDateTimeString(),
+                    $sub->completed,
+                ];
+
+                $answerMap = $sub->answers->keyBy('question_id');
+                foreach ($questions as $q) {
+                    $val = $answerMap->get($q->id)?->answer_value ?? '';
+                    $row[] = is_array($val)
+                        ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+                        : (string)$val;
+                }
+                fputcsv($csv, $row);
+            }
+            fclose($csv);
+
+            $response = response()->download($filePath, 'form-' . $id . '-submissions.csv')->deleteFileAfterSend();
+            $csvFileSent = true;
+            return $response;
+        } finally {
+            // Guarantee cleanup on failure; on success deleteFileAfterSend() handles it
+            if (!$csvFileSent && file_exists($filePath)) {
+                @unlink($filePath);
+            }
+        }
     }
 }

@@ -53,6 +53,8 @@ Route::get('/forms/{unique_link}/thankyou', [SubmissionController::class, 'thank
 Route::middleware(['throttle:auth'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/check-auth', [AuthController::class, 'checkAuth'])->name('check-auth');
@@ -60,10 +62,18 @@ Route::get('/user', [AuthController::class, 'user'])->name('user');
 
 /*
 |--------------------------------------------------------------------------
+| Email verification routes (no auth required)
+|--------------------------------------------------------------------------
+*/
+Route::get('/verify-email/show', [AuthController::class, 'showVerifyPage'])->name('verify.email.show');
+Route::get('/verify-email/{token}', [AuthController::class, 'verifyEmail'])->name('verify.email');
+
+/*
+|--------------------------------------------------------------------------
 | Dashboard routes (CheckAuth middleware)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['CheckAuth'])->group(function () {
+Route::middleware(['CheckAuth', 'VerifiedEmail'])->group(function () {
     // Forms
     Route::get('/dashboard', [FormController::class, 'index'])->name('dashboard.index');
     Route::get('/forms', [FormController::class, 'index'])->name('dashboard.forms');

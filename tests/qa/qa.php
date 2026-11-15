@@ -14,13 +14,12 @@ $fail = 0;
 $errors = [];
 
 function check(string $test, bool $condition, string $detail = ''): void {
-    global $pass, $fail, $errors;
     if ($condition) {
-        $pass = ($pass ?? 0) + 1;
+        $GLOBALS['pass'] = ($GLOBALS['pass'] ?? 0) + 1;
         echo "PASS: $test\n";
     } else {
-        $fail = ($fail ?? 0) + 1;
-        $errors[] = $test;
+        $GLOBALS['fail'] = ($GLOBALS['fail'] ?? 0) + 1;
+        $GLOBALS['errors'][] = $test;
         echo "FAIL: $test — $detail\n";
     }
 }
@@ -213,6 +212,9 @@ check('Answer create works', $newAns->id > 0);
 $newAns->delete(); $newSub->delete(); $newQ->delete(); $newForm->delete();
 
 // ── 15. Summary ──
+$pass = $GLOBALS['pass'] ?? 0;
+$fail = $GLOBALS['fail'] ?? 0;
+$errors = $GLOBALS['errors'] ?? [];
 echo "\n=== Summary ===\n";
 echo "PASS: $pass\nFAIL: $fail\n";
 if ($fail > 0) {

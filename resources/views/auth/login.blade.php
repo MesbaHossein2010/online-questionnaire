@@ -20,6 +20,9 @@
         .login-card button:hover{background-color:var(--button-hover)}
         .error-msg{color:#f44336;font-size:0.85rem}
         .alert{background:#3e2723;color:#ef9a9a;padding:0.8rem;border-radius:6px;margin-bottom:1rem;text-align:center}
+        .switch-link{display:block;text-align:center;margin-top:1.5rem;font-size:0.9rem}
+        .switch-link a{color:var(--accent);text-decoration:none}
+        .switch-link a:hover{text-decoration:underline}
     </style>
 </head>
 <body>
@@ -29,6 +32,14 @@
 
     @if(session('login_error'))
         <div class="alert" role="alert">{{ session('login_error') }}</div>
+    @endif
+
+    @if(session('success'))
+        <div class="alert" role="alert" style="background:#1b3a1b;color:#a5d6a7">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert" role="alert">{{ session('error') }}</div>
     @endif
 
     @if($errors->any())
@@ -53,6 +64,9 @@
         </div>
         <button type="submit">ورود</button>
     </form>
+<div class="switch-link">
+        حساب ندارید؟ <a href="{{ route('register') }}">ثبت‌نام</a>
+    </div>
 </div>
 </body>
 </html>

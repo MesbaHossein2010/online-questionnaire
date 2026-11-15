@@ -33,11 +33,13 @@ class DatabaseSeeder extends Seeder
     private function seedFmus(): void
     {
         // The user's own account
-        Fmu::factory()->create([
-            'name' => 'Mesba Hossein',
-            'email' => 'me@me.com',
-            'password' => Hash::make('123456'),
-        ]);
+        Fmu::firstOrCreate(
+            ['email' => 'me@me.com'],
+            [
+                'name' => 'Mesba Hossein',
+                'password' => Hash::make('123456'),
+            ]
+        );
 
         // 5 more FMU accounts
         $fmuNames = [
@@ -56,11 +58,13 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach (array_keys($fmuNames) as $i) {
-            Fmu::factory()->create([
-                'name' => $fmuNames[$i],
-                'email' => $fmuEmails[$i],
-                'password' => Hash::make('123456'),
-            ]);
+            Fmu::firstOrCreate(
+                ['email' => $fmuEmails[$i]],
+                [
+                    'name' => $fmuNames[$i],
+                    'password' => Hash::make('123456'),
+                ]
+            );
         }
 
         $this->command->info('FMU accounts created: 6 total');

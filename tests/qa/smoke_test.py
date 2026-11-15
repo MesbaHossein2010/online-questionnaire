@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8000"
 EMAIL = "me@me.com"
-PASSWORD = "SecurePass123!"
+PASSWORD = "123456"
 results = []
 
 def check(name, ok, detail=""):
