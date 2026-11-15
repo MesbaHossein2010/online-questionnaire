@@ -135,29 +135,26 @@ def main():
         content = page.content()
         check("Public fill loads", "What is your name?" in content, "")
 
-        # Fill and submit public form
-        # Get all text inputs with question_ prefix
-        text_inputs = page.query_selector_all("input[name^='question_']")
-        filled = False
-        for ti in text_inputs:
-            tag = ti.get_attribute("type") or "text"
-            if tag in ("radio", "checkbox"):
-                continue
-            ti.fill("Bob")
-            filled = True
-            break
-        # Check first radio
-        radios = page.query_selector_all("input[type=radio][name^='question_']")
-        if radios:
-            radios[0].check()
-        # Find the main submit button
-        submit_btns = page.query_selector_all("button[type=submit]")
-        # Skip the logout button
-        for btn in submit_btns:
-            cls = btn.get_attribute("class") or ""
-            if "logout" not in cls:
-                btn.click()
+        # Fill and submit public form (slide-based UI)
+        # Only current slide is visible; navigate through each question
+        for _ in range(3):  # 3 questions
+            visible = page.query_selector_all(".question-slide.active input[type=text], .question-slide.active textarea")
+            for ti in visible:
+                ti.fill("Bob")
                 break
+            # Check radio/checkbox on current slide if present
+            radios = page.query_selector_all(".question-slide.active input[type=radio]")
+            if radios:
+                radios[0].check()
+            # Advance: click "بعدی" (next) unless it's the last slide
+            is_last = page.evaluate("() => { var b = document.getElementById('q-next'); return b && b.style.visibility === 'hidden'; }")
+            if not is_last:
+                page.click("#q-next")
+                time.sleep(0.5)
+            else:
+                break
+        # Click submit button on final slide
+        page.click("#q-submit", timeout=5000)
         page.wait_for_url("**/thankyou", timeout=10000)
         check("UI Submit", "thankyou" in page.url, page.url[:60])
 

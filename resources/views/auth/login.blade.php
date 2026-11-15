@@ -1,69 +1,48 @@
-<!-- resources/views/auth/login.blade.php -->
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ورود به پیشخوان FMU</title>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root{--bg:#121212;--card-bg:#1a1a1a;--text:#e0e0e0;--accent:#4caf50;--input-bg:#1f1f1f;--input-border:#333;--button-hover:#388e3c}
-        *{box-sizing:border-box;margin:0;padding:0;font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif}
-        body{background-color:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;height:100vh}
-        .login-card{background-color:var(--card-bg);padding:2.5rem;border-radius:12px;width:100%;max-width:420px;box-shadow:0 0 15px rgba(0,0,0,0.5)}
-        .login-card h2{text-align:center;margin-bottom:0.5rem;color:var(--accent);font-size:1.6rem}
-        .login-card .subtitle{text-align:center;color:#888;margin-bottom:1.5rem;font-size:0.9rem}
-        .login-card form{display:flex;flex-direction:column;gap:0.8rem}
-        .login-card input{padding:0.8rem;border-radius:6px;border:1px solid var(--input-border);background-color:var(--input-bg);color:var(--text);font-size:1rem}
-        .login-card input::placeholder{color:#888}
-        .login-card button{padding:0.8rem;border-radius:6px;border:none;background-color:var(--accent);color:#fff;font-weight:bold;cursor:pointer;transition:background 0.3s;font-size:1rem}
-        .login-card button:hover{background-color:var(--button-hover)}
-        .error-msg{color:#f44336;font-size:0.85rem}
-        .alert{background:#3e2723;color:#ef9a9a;padding:0.8rem;border-radius:6px;margin-bottom:1rem;text-align:center}
-        .switch-link{display:block;text-align:center;margin-top:1.5rem;font-size:0.9rem}
-        .switch-link a{color:var(--accent);text-decoration:none}
-        .switch-link a:hover{text-decoration:underline}
-    </style>
-</head>
-<body>
-<div class="login-card">
-    <h2>پیشخوان FMU</h2>
-    <p class="subtitle">ورود به حساب کاربری</p>
+@extends('layouts.public')
+@section('title', 'ورود به پیشخوان FMU')
+@section('content')
+<div style="text-align:center;padding:1rem 0;">
+    <div style="width:64px;height:64px;margin:0 auto 1.5rem;background:var(--accent-light);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+    </div>
+    <h1 class="form-title">پیشخوان FMU</h1>
+    <p class="form-description" style="margin-bottom:2rem;">ورود به حساب کاربری</p>
 
     @if(session('login_error'))
-        <div class="alert" role="alert">{{ session('login_error') }}</div>
+        <div class="field-error" style="justify-content:center;margin-bottom:1rem;background:rgba(214,51,132,0.1);padding:0.75rem;border-radius:var(--radius-md);width:100%;">{{ session('login_error') }}</div>
     @endif
-
     @if(session('success'))
-        <div class="alert" role="alert" style="background:#1b3a1b;color:#a5d6a7">{{ session('success') }}</div>
+        <div class="field-error" style="justify-content:center;margin-bottom:1rem;background:rgba(52,168,83,0.1);color:var(--success);padding:0.75rem;border-radius:var(--radius-md);width:100%;">{{ session('success') }}</div>
     @endif
-
     @if(session('error'))
-        <div class="alert" role="alert">{{ session('error') }}</div>
+        <div class="field-error" style="justify-content:center;margin-bottom:1rem;background:rgba(214,51,132,0.1);padding:0.75rem;border-radius:var(--radius-md);width:100%;">{{ session('error') }}</div>
     @endif
-
     @if($errors->any())
-        <div class="alert" role="alert">
+        <div class="field-error" style="justify-content:center;margin-bottom:1rem;background:rgba(214,51,132,0.1);padding:0.75rem;border-radius:var(--radius-md);width:100%;">
             @foreach($errors->all() as $error)
-                <div>{{ $error }}</div>
+                <div style="width:100%;">{{ $error }}</div>
             @endforeach
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login.attempt') }}">
+    <form method="POST" action="{{ route('login.attempt') }}" style="width:100%;max-width:380px;margin:0 auto;text-align:right;">
         @csrf
-        <div>
-            <label for="login-email" class="sr-only">ایمیل</label>
-            <input type="email" name="email" id="login-email" placeholder="ایمیل" value="{{ old('email') }}" required aria-label="ایمیل">
-            @error('email')<div class="error-msg" role="alert">{{ $message }}</div>@enderror
+        <div style="margin-bottom:1rem;">
+            <label for="login-email" style="display:block;margin-bottom:0.4rem;font-weight:500;font-size:0.9rem;color:var(--text);">ایمیل</label>
+            <input type="email" name="email" id="login-email" placeholder="example@fmu.ac.ir" value="{{ old('email') }}" required
+                style="width:100%;padding:0.875rem 1rem;border:1px solid var(--input-border);border-radius:var(--radius-md);background:var(--input-bg);color:var(--text);font-size:1rem;">
+            @error('email')<div class="field-error">{{ $message }}</div>@enderror
         </div>
-        <div>
-            <label for="login-password" class="sr-only">رمز عبور</label>
-            <input type="password" name="password" id="login-password" placeholder="رمز عبور" required aria-label="رمز عبور">
-            @error('password')<div class="error-msg" role="alert">{{ $message }}</div>@enderror
+        <div style="margin-bottom:1.5rem;">
+            <label for="login-password" style="display:block;margin-bottom:0.4rem;font-weight:500;font-size:0.9rem;color:var(--text);">رمز عبور</label>
+            <input type="password" name="password" id="login-password" placeholder="••••••••" required
+                style="width:100%;padding:0.875rem 1rem;border:1px solid var(--input-border);border-radius:var(--radius-md);background:var(--input-bg);color:var(--text);font-size:1rem;">
+            @error('password')<div class="field-error">{{ $message }}</div>@enderror
         </div>
-        <button type="submit">ورود</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">ورود</button>
     </form>
 </div>
-</body>
-</html>
+@endsection

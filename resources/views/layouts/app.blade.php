@@ -344,10 +344,44 @@
                 grid-template-columns: 1fr;
             }
         }
-    </style>
+        [data-theme="light"] {
+            --bg: #f5f6fa;
+            --sidebar-bg: #fff;
+            --text: #1a1d23;
+            --text-muted: #5f6368;
+            --accent: #2e7d32;
+            --accent-hover: #1b5e20;
+            --hover: #e8eaed;
+            --danger: #c62828;
+            --danger-hover: #8e0000;
+            --warning: #f57c00;
+            --card-bg: #fff;
+            --input-bg: #f8f9fa;
+            --input-border: #ccc;
+        }
+        body {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 200;
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+        .theme-toggle:hover { background: var(--hover); }
+        </style>
 </head>
 <body>
+<script src="{{ asset('js/theme.js') }}"></script>
 <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
+<button class="theme-toggle" aria-label="تغییر تم روشن/تاریک">🌗</button>
 <div class="sidebar">
     <div class="logo">FMU</div>
     <a href="{{ route('dashboard.index') }}" class="{{ request()->routeIs('dashboard.index') ? 'active' : '' }}">پیشخوان</a>

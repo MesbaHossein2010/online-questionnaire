@@ -1,27 +1,21 @@
-@extends('layouts.app')
+@extends('layouts.public')
 @section('title', 'پاسخگویی شما با موفقیت ثبت شد')
-@section('header', 'پاسخگویی شما با موفقیت ثبت شد')
-
 @section('content')
-    <div style="max-width:700px;margin:0 auto;text-align:center;">
-        <div style="font-size:5rem;color:var(--accent);margin-bottom:1rem;">
-            <svg viewBox="0 0 24 24" fill="currentColor" style="width:100%;height:100%;" aria-hidden="true">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-            </svg>
-        </div>
-
-        <h2 style="font-size:1.8rem;margin-bottom:1rem;color:var(--accent);">
-            پاسخگویی شما با موفقیت ثبت شد
-        </h2>
-
-        <p style="color:var(--text-muted);margin-bottom:2rem;font-size:1.1rem;">
-            از پاسخگویی شما سپاسگزاریم.<br>
-            اطلاعات شما با موفقیت ذخیره شد.
-        </p>
-
-        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
-            <a href="{{ url('/dashboard') }}" class="btn">بازگشت به پیشخوان</a>
-            <a href="{{ url('/forms/' . $form->unique_link) }}" class="btn btn-danger">مشاهده فرم</a>
-        </div>
+<div style="text-align:center;padding:1rem 0;">
+    <div class="thankyou-icon" role="img" aria-label="تأیید">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <circle cx="50" cy="50" r="46" stroke="var(--success)" stroke-width="4" fill="none"/>
+            <path d="M30 50 L45 65 L72 38" stroke="var(--success)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
     </div>
+    <h1 class="thankyou-title">پاسخگویی شما با موفقیت ثبت شد</h1>
+    <p class="thankyou-text">
+        از پاسخگویی شما سپاسگزاریم.<br>
+        اطلاعات شما با موفقیت ذخیره شد.
+    </p>
+    <div class="thankyou-actions">
+        <a href="{{ url('/dashboard') }}" class="btn btn-primary">بازگشت به پیشخوان</a>
+        <a href="{{ url('/forms/' . $form->unique_link) }}" class="btn btn-secondary">مشاهده فرم</a>
+    </div>
+</div>
 @endsection
