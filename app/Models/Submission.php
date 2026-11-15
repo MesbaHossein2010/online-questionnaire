@@ -17,6 +17,7 @@ class Submission extends Model
         'referer',
         'meta',
         'completed',
+        'progress',
     ];
 
     protected $guarded = ['id', 'form_id'];

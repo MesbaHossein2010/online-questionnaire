@@ -44,6 +44,10 @@ Route::post('/forms/{unique_link}/submit', [SubmissionController::class, 'public
 Route::get('/forms/{unique_link}/thankyou', [SubmissionController::class, 'thankyou'])
     ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
     ->name('forms.thankyou');
+Route::post('/forms/{unique_link}/capture-meta', [SubmissionController::class, 'captureMeta'])
+    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->middleware('throttle:public-form-view')
+    ->name('forms.capture-meta');
 
 /*
 |--------------------------------------------------------------------------
@@ -53,8 +57,6 @@ Route::get('/forms/{unique_link}/thankyou', [SubmissionController::class, 'thank
 Route::middleware(['throttle:auth'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
-    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/check-auth', [AuthController::class, 'checkAuth'])->name('check-auth');
@@ -62,23 +64,17 @@ Route::get('/user', [AuthController::class, 'user'])->name('user');
 
 /*
 |--------------------------------------------------------------------------
-| Email verification routes (no auth required)
-|--------------------------------------------------------------------------
-*/
-Route::get('/verify-email/show', [AuthController::class, 'showVerifyPage'])->name('verify.email.show');
-Route::get('/verify-email/{token}', [AuthController::class, 'verifyEmail'])->name('verify.email');
-
-/*
-|--------------------------------------------------------------------------
 | Dashboard routes (CheckAuth middleware)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['CheckAuth', 'VerifiedEmail'])->group(function () {
+Route::middleware(['CheckAuth'])->group(function () {
     // Forms
     Route::get('/dashboard', [FormController::class, 'index'])->name('dashboard.index');
     Route::get('/forms', [FormController::class, 'index'])->name('dashboard.forms');
     Route::post('/forms', [FormController::class, 'store'])->name('dashboard.forms.store');
     Route::put('/forms/{id}', [FormController::class, 'update'])->name('dashboard.forms.update');
+    Route::patch('/forms/{id}/toggle', [FormController::class, 'toggle'])->name('dashboard.forms.toggle');
+    Route::get('/forms/{id}/export', [FormController::class, 'exportCsv'])->name('dashboard.forms.export');
     Route::delete('/forms/{id}', [FormController::class, 'destroy'])->name('dashboard.forms.destroy');
     Route::get('/forms/{id}', [FormController::class, 'show'])->name('dashboard.forms.show');
     Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->name('dashboard.forms.edit');

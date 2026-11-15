@@ -64,9 +64,6 @@
         </div>
         <button type="submit">ورود</button>
     </form>
-<div class="switch-link">
-        حساب ندارید؟ <a href="{{ route('register') }}">ثبت‌نام</a>
-    </div>
 </div>
 </body>
 </html>

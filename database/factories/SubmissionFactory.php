@@ -20,6 +20,7 @@ class SubmissionFactory extends Factory
             'referer' => $this->faker->optional()->url(),
             'meta' => null,
             'completed' => $this->faker->randomElement(['yes', 'no']),
+            'progress' => 0,
         ];
     }
 

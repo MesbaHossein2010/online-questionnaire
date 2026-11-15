@@ -5,11 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Models\Fmu;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\URL;
 
 class AuthController extends Controller
 {
@@ -21,11 +18,6 @@ class AuthController extends Controller
     public function showLogin()
     {
         return $this->showLoginForm();
-    }
-
-    public function showRegisterForm()
-    {
-        return view('auth.register');
     }
 
     public function login(LoginRequest $request)
@@ -82,71 +74,6 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->withCookie(cookie('auth_token', '', -1, '/', null, true, true, true, 'lax'));
-    }
-
-    public function register(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:150',
-            'email' => 'required|email|max:191|unique:fmus,email',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $fmu = Fmu::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
-
-        // Generate verification token: store hash in DB, show raw to user
-        $rawToken = Str::random(32);
-        $fmu->email_verification_hash = Hash::make($rawToken);
-        $fmu->save();
-
-        // Store in session so verify page can show it
-        $request->session()->put('verification_token', $rawToken);
-        $request->session()->put('verification_email', $validated['email']);
-
-        return redirect()->route('verify.email.show');
-    }
-
-    public function showVerifyPage(Request $request)
-    {
-        $token = $request->session()->get('verification_token');
-        if (!$token) {
-            return redirect()->route('login');
-        }
-
-        return view('auth.verify', [
-            'token' => $token,
-            'email' => $request->session()->get('verification_email'),
-        ]);
-    }
-
-    public function verifyEmail(Request $request, string $token)
-    {
-        // Find user whose stored verification hash matches the incoming token
-        $fmu = Fmu::whereNotNull('email_verification_hash')
-            ->where('email_verified_at', null)
-            ->get()
-            ->first(function ($u) use ($token) {
-                return Hash::check($token, $u->email_verification_hash);
-            });
-
-        if (!$fmu) {
-            return redirect()->route('login')
-                ->with('error', 'توکن تأیید معتبر نیست. لطفاً ثبت‌نام کنید.');
-        }
-
-        $fmu->email_verified_at = now();
-        $fmu->email_verification_hash = null;
-        $fmu->save();
-
-        $request->session()->forget('verification_token');
-        $request->session()->forget('verification_email');
-
-        return redirect()->route('login')
-            ->with('success', 'ایمیل شما تأیید شد. لطفاً وارد شوید.');
     }
 
     public function checkAuth()

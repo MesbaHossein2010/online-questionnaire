@@ -6,6 +6,7 @@ use App\Models\Answer;
 use App\Models\Form;
 use App\Models\Question;
 use App\Models\Submission;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -42,6 +43,39 @@ class SubmissionController extends Controller
     }
 
     /**
+     * Public: Capture metadata when form is opened (AJAX).
+     * Called on page load to track abandonment/progress.
+     */
+    public function captureMeta(Request $request, string $uniqueLink)
+    {
+        $form = Form::where('unique_link', $uniqueLink)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'meta' => 'nullable|array',
+        ]);
+
+        // Create or update a submission record with metadata
+        // We'll create a minimal submission record with meta only
+        $submission = Submission::create([
+            'form_id' => $form->id,
+            'submitted_at' => now(),
+            'ip' => $this->sanitizeIp($request->ip()),
+            'user_agent' => $this->sanitizeUserAgent($request->userAgent()),
+            'referer' => $this->sanitizeReferer($request->header('referer')),
+            'meta' => $validated['meta'] ?? null,
+            'completed' => 'no',
+            'progress' => 0,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'submission_id' => $submission->id,
+        ]);
+    }
+
+    /**
      * Public: Handle form submission.
      * Rate limited via 'throttle:public-form' middleware on route.
      * CSRF protected via @csrf in fill.blade.php.
@@ -53,20 +87,31 @@ class SubmissionController extends Controller
             ->firstOrFail();
 
         $questions = $form->questions()->get()->toArray();
+        $totalQuestions = count($questions);
 
         // Build validation rules dynamically based on question types
         $rules = $this->buildValidationRules($questions);
 
         $validated = $request->validate($rules);
 
-        DB::transaction(function () use ($form, $questions, $validated, $request) {
+        DB::transaction(function () use ($form, $questions, $totalQuestions, $validated, $request) {
+            $answeredCount = 0;
+            $requiredAnswered = 0;
+            $totalRequired = 0;
+
+            foreach ($questions as $question) {
+                if ($question['is_required']) {
+                    $totalRequired++;
+                }
+            }
+
             $submission = Submission::create([
                 'form_id' => $form->id,
                 'submitted_at' => now(),
                 'ip' => $this->sanitizeIp($request->ip()),
                 'user_agent' => $this->sanitizeUserAgent($request->userAgent()),
                 'referer' => $this->sanitizeReferer($request->header('referer')),
-                'meta' => null,
+                'meta' => $request->input('_meta'),
             ]);
 
             $allAnswered = true;
@@ -81,6 +126,11 @@ class SubmissionController extends Controller
                 }
 
                 $value = $validated[$fieldName];
+                $answeredCount++;
+                if ($question['is_required']) {
+                    $requiredAnswered++;
+                }
+
                 $sanitizedValue = $this->sanitizeAnswer($value, $question['type']);
 
                 Answer::create([
@@ -90,7 +140,15 @@ class SubmissionController extends Controller
                 ]);
             }
 
-            $submission->update(['completed' => $allAnswered ? 'yes' : 'no']);
+            // Calculate progress percentage
+            $progress = $totalQuestions > 0
+                ? (int) round(($answeredCount / $totalQuestions) * 100)
+                : 0;
+
+            $submission->update([
+                'completed' => $allAnswered ? 'yes' : 'no',
+                'progress' => $progress,
+            ]);
         });
 
         return redirect()->route('forms.thankyou', ['unique_link' => $uniqueLink]);
