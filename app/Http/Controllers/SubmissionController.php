@@ -67,13 +67,16 @@ class SubmissionController extends Controller
                 'user_agent' => $this->sanitizeUserAgent($request->userAgent()),
                 'referer' => $this->sanitizeReferer($request->header('referer')),
                 'meta' => null,
-                'completed' => 'yes',
             ]);
 
+            $allAnswered = true;
             foreach ($questions as $question) {
                 $fieldName = 'question_' . $question['id'];
 
                 if (!array_key_exists($fieldName, $validated)) {
+                    if ($question['is_required']) {
+                        $allAnswered = false;
+                    }
                     continue;
                 }
 
@@ -86,6 +89,8 @@ class SubmissionController extends Controller
                     'answer_value' => $sanitizedValue,
                 ]);
             }
+
+            $submission->update(['completed' => $allAnswered ? 'yes' : 'no']);
         });
 
         return redirect()->route('forms.thankyou', ['unique_link' => $uniqueLink]);

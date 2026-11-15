@@ -31,7 +31,8 @@
                         <a href="{{ url('/forms/' . $form->unique_link) }}" target="_blank" class="btn btn-sm" aria-label="مطالعه فرم {{ $form->title }}">مطالعه فرم</a>
                         <form method="POST" action="{{ route('dashboard.forms.destroy', ['id' => $form->id]) }}" style="display:inline;">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('این فرم حذف شود؟')" aria-label="حذف فرم {{ $form->title }}">حذف</button>
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm-click="این فرم حذف شود؟" aria-label="حذف فرم {{ $form->title }}">حذف</button>
                         </form>
                     </td>
                 </tr>

@@ -41,7 +41,7 @@
     <div class="card" style="margin-bottom:1rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
             <h3>سوالات فرم</h3>
-            <button class="btn" onclick="showAddQuestion()">+ افزودن سوال</button>
+            <button class="btn" data-add-question>+ افزودن سوال</button>
         </div>
 
         <div id="questions-list">
@@ -60,11 +60,11 @@
                             @endif
                         </div>
                         <div style="display:flex;gap:0.3rem;">
-                            <button class="btn btn-sm" data-id="{{ $question->id }}" data-json="{{ json_encode($question, JSON_UNESCAPED_UNICODE) }}" onclick="editQuestion(this)" aria-label="ویرایش سوال {{ $question->order }}">ویرایش</button>
+                            <button class="btn btn-sm" data-id="{{ $question->id }}" data-json="{{ json_encode($question, JSON_UNESCAPED_UNICODE) }}" data-edit-question aria-label="ویرایش سوال {{ $question->order }}">ویرایش</button>
                             <form method="POST" action="{{ route('dashboard.questions.destroy', ['question_id' => $question->id]) }}" style="display:inline;">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('حذف شود؟')" aria-label="حذف سوال {{ $question->order }}">حذف</button>
+                                <button type="submit" class="btn btn-sm btn-danger" data-confirm-click="حذف شود؟" aria-label="حذف سوال {{ $question->order }}">حذف</button>
                             </form>
                         </div>
                     </div>
@@ -82,7 +82,7 @@
     <!-- Add/Edit Question Modal -->
     <div id="question-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-card" role="document">
-            <button type="button" class="modal-close" onclick="closeModal()" aria-label="بستن مودال">&times;</button>
+            <button type="button" class="modal-close" data-close-modal aria-label="بستن مودال">&times;</button>
             <h3 id="modal-title" style="margin-bottom:1rem;">افزودن سوال</h3>
             <form id="question-form">
                 @csrf
@@ -117,97 +117,13 @@
                     </label>
                 </div>
                 <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
-                    <button type="button" class="btn btn-danger" onclick="closeModal()">انصراف</button>
+                    <button type="button" class="btn btn-danger" data-close-modal>انصراف</button>
                     <button type="submit" class="btn">ذخیره</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
-        const OPTION_TYPES = ['radio','checkbox','select','priority_rearrange'];
-        let modalMode = 'add';
-        let editingQid = null;
-
-        function openModal() {
-            document.getElementById('question-modal').classList.add('open');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function showAddQuestion() {
-            document.getElementById('modal-title').textContent = 'افزودن سوال';
-            document.getElementById('question-form').reset();
-            document.getElementById('qid').value = '';
-            document.getElementById('qoptions').value = '';
-            document.getElementById('qrequired').checked = false;
-            toggleOptions();
-            modalMode = 'add';
-            editingQid = null;
-            openModal();
-            document.getElementById('qtype').focus();
-        }
-
-        function editQuestion(btn) {
-            const q = JSON.parse(btn.dataset.json);
-            modalMode = 'edit';
-            editingQid = q.id;
-            document.getElementById('modal-title').textContent = 'ویرایش سوال';
-            document.getElementById('qid').value = q.id;
-            document.getElementById('qtype').value = q.type;
-            document.getElementById('qtext').value = q.text;
-            document.getElementById('qoptions').value = q.options ? q.options.join('\n') : '';
-            document.getElementById('qrequired').checked = q.is_required;
-            toggleOptions();
-            openModal();
-            document.getElementById('qtext').focus();
-        }
-
-        function toggleOptions() {
-            const type = document.getElementById('qtype').value;
-            document.getElementById('options-group').style.display = OPTION_TYPES.includes(type) ? 'block' : 'none';
-        }
-
-        function closeModal() {
-            document.getElementById('question-modal').classList.remove('open');
-            document.body.style.overflow = '';
-        }
-
-        document.getElementById('qtype').addEventListener('change', toggleOptions);
-
-        document.getElementById('question-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const optionsText = formData.get('qoptions');
-            const options = optionsText ? optionsText.split('\n').filter(s => s.trim()) : [];
-            formData.delete('options');
-            if (options.length) options.forEach((o, i) => formData.append('options[' + i + ']', o));
-
-            const url = (modalMode === 'edit')
-                ? `{{ url('/questions/') }}${editingQid}/update`
-                : `{{ url('/forms/') }}{{ $form->id }}/questions`;
-
-            const res = await fetch(url, {
-                method: 'POST',
-                body: formData,
-                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            if (res.ok) {
-                closeModal();
-                location.reload();
-            } else {
-                alert('خطا در ذخیره سوال');
-            }
-        });
-
-        document.getElementById('question-modal').addEventListener('click', (e) => {
-            if (e.target === e.currentTarget) closeModal();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('question-modal').classList.contains('open')) {
-                closeModal();
-                document.getElementById('qtype').focus();
-            }
-        });
-    </script>
+    <div style="display:none" data-base-url="{{ url('/') }}" data-csrf-token="{{ csrf_token() }}" data-form-id="{{ $form->id }}"></div>
+    <script src="{{ asset('js/question-modal.js') }}"></script>
 @endsection

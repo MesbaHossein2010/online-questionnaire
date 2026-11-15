@@ -39,7 +39,7 @@
                                 <td style="padding:0.75rem 1rem;text-align:right;direction:ltr;font-family:monospace;">{{ $submission->ip ?? '—' }}</td>
                                 <td style="padding:0.75rem 1rem;text-align:right;">
                                     <a href="{{ route('dashboard.submissions.show', $submission->id) }}" class="btn btn-sm">مشاهده</a>
-                                    <form action="{{ route('dashboard.submissions.destroy', $submission->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('آیا از حذف این پاسخ اطمینان دارید؟')">
+                                    <form action="{{ route('dashboard.submissions.destroy', $submission->id) }}" method="POST" style="display:inline;" data-confirm="آیا از حذف این پاسخ اطمینان دارید؟">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">حذف</button>

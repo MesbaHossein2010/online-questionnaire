@@ -12,7 +12,7 @@
             </div>
             <div style="display:flex;gap:0.5rem;">
                 <a href="{{ route('dashboard.submissions', $submission->form_id) }}" class="btn btn-sm">بازگشت</a>
-                <form action="{{ route('dashboard.submissions.destroy', $submission->id) }}" method="POST" onsubmit="return confirm('آیا از حذف این پاسخ اطمینان دارید؟')">
+                <form action="{{ route('dashboard.submissions.destroy', $submission->id) }}" method="POST" data-confirm="آیا از حذف این پاسخ اطمینان دارید؟">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger btn-sm">حذف</button>

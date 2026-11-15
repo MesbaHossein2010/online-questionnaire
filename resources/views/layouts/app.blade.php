@@ -358,7 +358,7 @@
 <main id="main-content" class="main">
     <header>
         <h1>@yield('header', 'پیشخوان')</h1>
-        <form id="logout-form" method="POST" action="{{ route('logout') }}" onsubmit="return confirm('خروج از حساب؟')">
+        <form id="logout-form" method="POST" action="{{ route('logout') }}" data-confirm="خروج از حساب؟">
             @csrf
             <button type="submit" class="logout-btn" form="logout-form">خروج</button>
         </form>
@@ -375,6 +375,7 @@
     @yield('content')
 
     @stack('scripts')
+    <script src="{{ asset('js/confirm.js') }}"></script>
 </main>
 </body>
 </html>
