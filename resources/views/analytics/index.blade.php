@@ -22,6 +22,17 @@
         </div>
     </div>
 
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem;" class="chart-grid">
+        <div class="card">
+            <h3 style="margin-bottom:1rem;color:var(--text-muted);">تعداد ارسال‌ها بر اساس فرم</h3>
+            <canvas id="chartSubmissions" style="max-height:300px;direction:ltr;"></canvas>
+        </div>
+        <div class="card">
+            <h3 style="margin-bottom:1rem;color:var(--text-muted);">وضعیت فرم‌ها</h3>
+            <canvas id="chartStatus" style="max-height:300px;direction:ltr;"></canvas>
+        </div>
+    </div>
+
     <h2 style="margin-bottom:1rem;">فرم‌ها</h2>
     <div class="table-wrap">
         <table>
@@ -59,3 +70,65 @@
         </table>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+(function() {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4caf50';
+    var gridColor = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
+    var textCol = isLight ? '#1a1d23' : '#e0e0e0';
+    var labels = @json($formLabels);
+    var data = @json($formSubmissions);
+
+    // Bar chart: submissions per form
+    new Chart(document.getElementById('chartSubmissions'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'تعداد',
+                data: data,
+                backgroundColor: accent,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: reduced ? false : undefined,
+            plugins: {
+                title: { display: true, text: 'تعداد ارسال‌ها بر اساس فرم', color: textCol },
+                legend: { display: false }
+            },
+            scales: {
+                x: { grid: { color: gridColor }, ticks: { color: textCol } },
+                y: { grid: { color: gridColor }, ticks: { color: textCol }, beginAtZero: true }
+            }
+        }
+    });
+
+    // Donut chart: active vs inactive
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: ['فعال', 'غیرفعال'],
+            datasets: [{
+                data: [@json($activeForms), @json($inactiveForms)],
+                backgroundColor: [accent, isLight ? '#c62828' : '#f44336'],
+                borderColor: isLight ? '#fff' : '#1a1a1a',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: reduced ? false : undefined,
+            plugins: {
+                title: { display: true, text: 'وضعیت فرم‌ها', color: textCol },
+                legend: { position: 'bottom', labels: { color: textCol } }
+            }
+        }
+    });
+})();
+</script>
+@endpush

@@ -26,6 +26,8 @@ class AnalyticsController extends Controller
         }
 
         $forms = $fmu->forms()->withCount('submissions')->get();
+        $formSubmissions = $forms->map(fn($f) => $f->submissions_count)->values();
+        $formLabels = $forms->pluck('title')->values();
         $totalSubmissions = $fmu->forms()->withCount('submissions')->sum('submissions_count');
         $totalAnswers = Answer::whereIn(
             'submission_id',
@@ -36,6 +38,8 @@ class AnalyticsController extends Controller
 
         return view('analytics.index', [
             'forms' => $forms,
+            'formSubmissions' => $formSubmissions,
+            'formLabels' => $formLabels,
             'totalSubmissions' => $totalSubmissions,
             'totalAnswers' => $totalAnswers,
             'activeForms' => $activeForms,
@@ -105,6 +109,12 @@ class AnalyticsController extends Controller
             } elseif ($question->type === 'star') {
                 $numeric = $answers->filter(fn($v) => is_numeric($v));
                 $qData['avg_rating'] = $numeric->count() ? round($numeric->avg(), 2) : '-';
+                $dist = [0, 0, 0, 0, 0];
+                foreach ($numeric as $v) {
+                    $idx = (int)$v - 1;
+                    if ($idx >= 0 && $idx < 5) $dist[$idx]++;
+                }
+                $qData['distribution'] = $dist;
             } elseif ($question->type === 'number') {
                 $numeric = $answers->filter(fn($v) => is_numeric($v));
                 $qData['avg'] = $numeric->count() ? round($numeric->avg(), 2) : '-';
@@ -121,11 +131,25 @@ class AnalyticsController extends Controller
             $questionStats[] = $qData;
         }
 
+        $timeDist = $submissions
+            ->groupBy(fn($s) => $s->submitted_at->format('Y-m-d'))
+            ->map(fn($group) => $group->count())
+            ->sortKeys()
+            ->values()
+            ->all();
+
+        $dayLabels = collect(range(29, 0))
+            ->map(fn($d) => now()->subDays($d)->format('Y-m-d'))
+            ->values()
+            ->all();
+
         return view('analytics.show', [
             'form' => $form,
             'stats' => $stats,
             'completedCount' => $completedCount,
             'questionStats' => $questionStats,
+            'timeDist' => $timeDist,
+            'dayLabels' => $dayLabels,
             'fmu' => $fmu,
         ]);
     }
