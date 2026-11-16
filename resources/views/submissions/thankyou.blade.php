@@ -1,7 +1,9 @@
 @extends('layouts.public')
+
 @section('title', 'پاسخگویی شما با موفقیت ثبت شد')
+
 @section('content')
-<div style="text-align:center;padding:1rem 0;">
+<div class="thankyou-card">
     <div class="thankyou-icon" role="img" aria-label="تأیید">
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
             <circle cx="50" cy="50" r="46" stroke="var(--success)" stroke-width="4" fill="none"/>

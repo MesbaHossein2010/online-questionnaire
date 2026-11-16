@@ -1,5 +1,7 @@
 @extends('layouts.public')
+
 @section('title', $form->title)
+
 @section('content')
 <div class="form-header">
     <h1 class="form-title">{{ $form->title }}</h1>
@@ -25,7 +27,7 @@
     </div>
 </div>
 
-<div style="text-align:center;">
-    <a href="{{ url('/forms/' . $form->unique_link . '/fill') }}" class="btn btn-primary" style="min-width:250px;">شروع پر کردن فرم</a>
+<div class="text-center mt-5">
+    <a href="{{ url('/forms/' . $form->unique_link . '/fill') }}" class="btn btn-primary min-w-touch">شروع پر کردن فرم</a>
 </div>
 @endsection

@@ -1,32 +1,38 @@
 @extends('layouts.app')
-@section('title', 'ایجاد فرم جدید')
-@section('header', 'فرم جدید')
+
+@section('title', 'فرم جدید')
 
 @section('content')
-    <div class="card" style="max-width: 600px;">
-        <h2 style="margin-bottom:1rem;">ایجاد فرم جدید</h2>
-        <form method="POST" action="{{ route('dashboard.forms.store') }}">
-            @csrf
-            <div class="form-group">
-                <label for="form-title">عنوان فرم <span style="color: var(--danger);">*</span></label>
-                <input type="text" name="title" id="form-title" required value="{{ old('title') }}" placeholder="مثلاً: نظرسنجی دانشجویان" aria-required="true">
-                @error('title')<div class="field-error" role="alert">{{ $message }}</div>@enderror
-            </div>
-            <div class="form-group">
-                <label for="form-description">توضیحات</label>
-                <textarea name="description" id="form-description" rows="4" placeholder="توضیح مختصر درباره فرم...">{{ old('description') }}</textarea>
-                @error('description')<div class="field-error" role="alert">{{ $message }}</div>@enderror
-            </div>
-            <div class="form-group">
-                <label for="form-max-time">محدودیت زمان (دقیقه)</label>
-                <input type="number" name="max_time" id="form-max-time" min="1" value="{{ old('max_time') }}">
-                <small style="color: var(--text-muted);">در صورت خالی بودن، بدون محدودیت</small>
-                @error('max_time')<div class="field-error" role="alert">{{ $message }}</div>@enderror
-            </div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
-                <button type="submit" class="btn">ایجاد</button>
-                <a href="{{ route('dashboard.index') }}" class="btn btn-danger">انصراف</a>
-            </div>
-        </form>
+<div class="panel">
+  <h1 class="panel-title">فرم جدید</h1>
+
+  <form action="{{ route('dashboard.forms.store') }}" method="POST" novalidate>
+    @csrf
+    @if($errors->any())
+      <div class="alert alert-danger" role="alert">
+        <ul class="error-list">
+          @foreach($errors->all() as $err)
+            <li>{{ $err }}</li>
+          @endforeach
+        </ul>
+      </div>
+    @endif
+
+    <div class="form-group">
+      <label for="title" class="form-label">عنوان <span aria-hidden="true">*</span></label>
+      <input type="text" id="title" name="title" class="form-input" value="{{ old('title') }}" required>
+      <p class="form-hint">نام فرم را بنویسید.</p>
     </div>
+
+    <div class="form-group">
+      <label for="description" class="form-label">توضیحات</label>
+      <textarea id="description" name="description" class="form-input" rows="3">{{ old('description') }}</textarea>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">ایجاد فرم</button>
+      <a href="{{ route('dashboard.forms') }}" class="btn btn-outline">لغو</a>
+    </div>
+  </form>
+</div>
 @endsection

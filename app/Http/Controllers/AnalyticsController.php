@@ -35,6 +35,9 @@ class AnalyticsController extends Controller
         )->count();
         $activeForms = $fmu->forms()->where('is_active', true)->count();
         $inactiveForms = $fmu->forms()->where('is_active', false)->count();
+        $completionRate = $totalSubmissions > 0 ? round(($totalAnswers / max($totalSubmissions, 1)) * 100, 1) : 0;
+        $chartByForm = collect(['data' => $forms->map(fn($f) => ['label' => $f->title, 'count' => $f->submissions_count])->values()->all()]);
+        $starDistribution = collect(['data' => [0, 0, 0, 0, 0]]);
 
         return view('analytics.index', [
             'forms' => $forms,
@@ -45,6 +48,9 @@ class AnalyticsController extends Controller
             'activeForms' => $activeForms,
             'inactiveForms' => $inactiveForms,
             'fmu' => $fmu,
+            'chartByForm' => $chartByForm,
+            'starDistribution' => $starDistribution,
+            'completionRate' => $completionRate,
         ]);
     }
 
@@ -125,7 +131,7 @@ class AnalyticsController extends Controller
                 $qData['answers'] = [];
             } else {
                 // text, textarea, date, time, email
-                $counts = $answers->countBy();
+                $counts = $answers->map(fn($v) => is_array($v) ? ($v[0] ?? null) : $v)->countBy();
                 $qData['answers'] = $counts->toArray();
             }
 
@@ -144,11 +150,14 @@ class AnalyticsController extends Controller
             ->values()
             ->all();
 
+        $questionStatsJson = collect($questionStats)->values()->all();
+
         return view('analytics.show', [
             'form' => $form,
             'stats' => $stats,
             'completedCount' => $completedCount,
             'questionStats' => $questionStats,
+            'questionStatsJson' => $questionStatsJson,
             'timeDist' => $timeDist,
             'dayLabels' => $dayLabels,
             'fmu' => $fmu,

@@ -14,7 +14,7 @@ class FormController extends Controller
         $fmu = GetUserInfo();
         if (!$fmu) abort(403);
 
-        $forms = $fmu->forms()->withCount('submissions')->latest()->get();
+        $forms = $fmu->forms()->withCount('submissions')->latest()->paginate(20);
 
         return view('forms.index', [
             'forms' => $forms,
