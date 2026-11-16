@@ -28,26 +28,25 @@ use Illuminate\Support\Facades\Route;
 | Public routes (no auth required)
 |--------------------------------------------------------------------------
 */
-Route::get('/forms/create', [FormController::class, 'create'])->middleware('CheckAuth')->name('dashboard.forms.create');
-Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])
-    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
-    ->middleware('throttle:public-form-view')
-    ->name('forms.public.show');
 Route::get('/forms/{unique_link}/fill', [SubmissionController::class, 'publicFill'])
-    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+')
     ->middleware('throttle:public-form-view')
     ->name('forms.fill');
 Route::post('/forms/{unique_link}/submit', [SubmissionController::class, 'publicSubmit'])
-    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+')
     ->middleware('throttle:public-form')
     ->name('forms.submit');
 Route::get('/forms/{unique_link}/thankyou', [SubmissionController::class, 'thankyou'])
-    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+')
     ->name('forms.thankyou');
 Route::post('/forms/{unique_link}/capture-meta', [SubmissionController::class, 'captureMeta'])
-    ->where('unique_link', 'form-[0-9]+-.+-[A-Za-z0-9]+')
+    ->where('unique_link', 'form-[0-9]+-.+')
     ->middleware('throttle:public-form-view')
     ->name('forms.capture-meta');
+Route::get('/forms/{unique_link}', [FormController::class, 'publicShow'])
+    ->where('unique_link', 'form-[0-9]+-.+')
+    ->middleware('throttle:public-form-view')
+    ->name('forms.public.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -69,6 +68,7 @@ Route::get('/user', [AuthController::class, 'user'])->name('user');
 */
 Route::middleware(['CheckAuth'])->group(function () {
     // Forms
+    Route::get('/forms/create', [FormController::class, 'create'])->name('dashboard.forms.create');
     Route::get('/dashboard', [FormController::class, 'index'])->name('dashboard.index');
     Route::get('/forms', [FormController::class, 'index'])->name('dashboard.forms');
     Route::post('/forms', [FormController::class, 'store'])->name('dashboard.forms.store');
@@ -82,7 +82,7 @@ Route::middleware(['CheckAuth'])->group(function () {
 
     // Questions
     Route::post('/forms/{form_id}/questions', [QuestionController::class, 'store'])->name('dashboard.questions.store');
-    Route::put('/questions/{question_id}', [QuestionController::class, 'update'])->name('dashboard.questions.update');
+    Route::post('/questions/{question_id}', [QuestionController::class, 'update'])->name('dashboard.questions.update.post');
     Route::delete('/questions/{question_id}', [QuestionController::class, 'destroy'])->name('dashboard.questions.destroy');
     Route::get('/questions/{question_id}/duplicate', [QuestionController::class, 'duplicate'])->name('dashboard.questions.duplicate');
     Route::post('/questions/{question_id}/duplicate', [QuestionController::class, 'duplicate'])->name('dashboard.questions.duplicate.post');

@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const formId = document.querySelector('[data-form-id]').dataset.formId;
 
     const url = (modalMode === 'edit')
-      ? baseUrl + '/questions/' + editingQid + '/update'
+      ? baseUrl + '/questions/' + editingQid
       : baseUrl + '/forms/' + formId + '/questions';
 
     const res = await fetch(url, {

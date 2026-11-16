@@ -98,6 +98,7 @@ class AnalyticsController extends Controller
                 'text' => $question->text,
                 'type' => $question->type,
                 'total' => $totalAnswers,
+                'distribution' => [0, 0, 0, 0, 0],
             ];
 
             if ($question->type === 'radio' || $question->type === 'select') {

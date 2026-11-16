@@ -144,47 +144,47 @@ class FormController extends Controller
 
         $form = $fmu->forms()->findOrFail($id);
         $questions = $form->questions()->get();
-
-        $csv = fopen('php://output', 'w');
-        // UTF-8 BOM for Excel
-        fwrite($csv, "\xEF\xBB\xBF");
-
-        // Header row
-        $headers = ['id', 'form_id', 'submitted_at', 'ip', 'user_agent', 'referer', 'completed', 'progress', 'meta'];
-        foreach ($questions as $q) {
-            $headers[] = "Q{$q->id} — {$q->title}";
-        }
-        fputcsv($csv, $headers);
-
-        // Data rows
         $submissions = $form->submissions()->with('answers')->latest()->get();
-        foreach ($submissions as $sub) {
-            $row = [
-                $sub->id,
-                $sub->form_id,
-                $sub->submitted_at?->toDateTimeString(),
-                $sub->ip,
-                $sub->user_agent,
-                $sub->referer,
-                $sub->completed,
-                $sub->progress ?? 0,
-                $sub->meta ? json_encode($sub->meta, JSON_UNESCAPED_UNICODE) : '',
-            ];
 
+        return response()->stream(function () use ($questions, $submissions) {
+            $csv = fopen('php://output', 'w');
+            // UTF-8 BOM for Excel
+            fwrite($csv, "\xEF\xBB\xBF");
+
+            // Header row
+            $headers = ['id', 'form_id', 'submitted_at', 'ip', 'user_agent', 'referer', 'completed', 'progress', 'meta'];
             foreach ($questions as $q) {
-                $ans = $sub->answers->firstWhere('question_id', $q->id);
-                $val = $ans ? $ans->answer_value : '';
-                $row[] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : ($val ?? '');
+                $headers[] = "Q{$q->id} — {$q->title}";
+            }
+            fputcsv($csv, $headers);
+
+            // Data rows
+            foreach ($submissions as $sub) {
+                $row = [
+                    $sub->id,
+                    $sub->form_id,
+                    $sub->submitted_at?->toDateTimeString(),
+                    $sub->ip,
+                    $sub->user_agent,
+                    $sub->referer,
+                    $sub->completed,
+                    $sub->progress ?? 0,
+                    $sub->meta ? json_encode($sub->meta, JSON_UNESCAPED_UNICODE) : '',
+                ];
+
+                foreach ($questions as $q) {
+                    $ans = $sub->answers->firstWhere('question_id', $q->id);
+                    $val = $ans ? $ans->answer_value : '';
+                    $row[] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : ($val ?? '');
+                }
+
+                fputcsv($csv, $row);
             }
 
-            fputcsv($csv, $row);
-        }
-
-        fclose($csv);
-
-        return response()
-            ->sendfile(null)
-            ->header('Content-Type', 'text/csv; charset=UTF-8')
-            ->header('Content-Disposition', 'attachment; filename="' . $form->unique_link . '_submissions.csv"');
+            fclose($csv);
+        }, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $form->unique_link . '_submissions.csv"',
+        ]);
     }
 }

@@ -381,7 +381,7 @@
 <body>
 <script src="{{ asset('js/theme.js') }}"></script>
 <a href="#main-content" class="skip-link">پرش به محتوای اصلی</a>
-<button class="theme-toggle" aria-label="تغییر تم روشن/تاریک">🌗</button>
+<button class="theme-toggle" aria-label="تغییر تم روشن/تاریک" data-theme-toggle>🌗</button>
 <div class="sidebar">
     <div class="logo">FMU</div>
     <a href="{{ route('dashboard.index') }}" class="{{ request()->routeIs('dashboard.index') ? 'active' : '' }}">پیشخوان</a>

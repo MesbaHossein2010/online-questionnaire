@@ -183,7 +183,7 @@
             var answers = @json($qData['answers']);
             var labels = Object.keys(answers);
             var data = Object.values(answers);
-            var palette = ['{{ $accent }}','#ff9800','#2196f3','#9c27b0','#4caf50','#f44336','#00bcd4','#ff5722'];
+            var palette = [accent,'#ff9800','#2196f3','#9c27b0','#4caf50','#f44336','#00bcd4','#ff5722'];
             new Chart(canvas, {
                 type: 'pie',
                 data: {
@@ -194,8 +194,8 @@
                     responsive: true,
                     animation: reduced ? false : undefined,
                     plugins: {
-                        title: { display: true, text: 'تقسیم پاسخ‌ها', color: "{{ $textCol }}" },
-                        legend: { position: 'bottom', labels: { color: "{{ $textCol }}" } }
+                        title: { display: true, text: 'تقسیم پاسخ‌ها', color: textCol },
+                        legend: { position: 'bottom', labels: { color: textCol } }
                     }
                 }
             });
@@ -206,7 +206,7 @@
             var canvas = document.getElementById('star-{{ $qData['order'] }}');
             if (!canvas) return;
             var starLabels = ['۱','۲','۳','۴','۵'];
-            var dist = @json($qData['distribution'] ?? [0,0,0,0,0]);
+            var dist = @json($qData['distribution']);
             new Chart(canvas, {
                 type: 'bar',
                 data: {
@@ -222,12 +222,12 @@
                     responsive: true,
                     animation: reduced ? false : undefined,
                     plugins: {
-                        title: { display: true, text: 'توزیع امتیاز', color: "{{ $textCol }}" },
+                        title: { display: true, text: 'توزیع امتیاز', color: textCol },
                         legend: { display: false }
                     },
                     scales: {
-                        x: { grid: { color: "{{ $gridColor }}" }, ticks: { color: "{{ $textCol }}" } },
-                        y: { grid: { color: "{{ $gridColor }}" }, ticks: { color: "{{ $textCol }}" }, beginAtZero: true }
+                        x: { grid: { color: gridColor }, ticks: { color: textCol } },
+                        y: { grid: { color: gridColor }, ticks: { color: textCol }, beginAtZero: true }
                     }
                 }
             });

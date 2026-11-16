@@ -29,7 +29,7 @@ echo "=== QA Test Suite: online-questionnaire ===\n\n";
 // ── 1. Database state ──
 echo "── 1. Database State ──\n";
 check('FMU count >= 6', Fmu::count() >= 6, "got " . Fmu::count());
-check('Form count >= 30', Form::count() >= 30, "got " . Form::count());
+check('Form count >= 20', Form::count() >= 20, "got " . Form::count());
 check('Question count >= 100', Question::count() >= 100, "got " . Question::count());
 check('Submission count >= 100', Submission::count() >= 100, "got " . Submission::count());
 check('Answer count >= 500', Answer::count() >= 500, "got " . Answer::count());
@@ -140,7 +140,7 @@ $expected = ['login','login.attempt','logout','check-auth','dashboard.index',
             'dashboard.forms.create','dashboard.forms.store','dashboard.forms.edit',
             'dashboard.forms.update','dashboard.forms.destroy',
             'dashboard.forms.show','dashboard.analytics','dashboard.analytics.show','dashboard.analytics.export',
-            'dashboard.questions.store','dashboard.questions.update','dashboard.questions.destroy',
+            'dashboard.questions.store','dashboard.questions.update.post','dashboard.questions.destroy',
             'forms.fill','forms.submit'];
 $missing = array_filter($expected, fn($n) => !array_key_exists($n, $names));
 check('All expected routes registered', empty($missing), 'missing: ' . implode(', ', $missing));

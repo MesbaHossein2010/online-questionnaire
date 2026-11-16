@@ -49,7 +49,7 @@ class QuestionController extends Controller
             'order' => ($form->questions()->max('order') ?? 0) + 1,
         ]);
 
-        return back()->with('success', 'سوال اضافه شد');
+        return response()->json(['success' => true]);
     }
 
     public function update(Request $request, int $questionId)
@@ -58,7 +58,7 @@ class QuestionController extends Controller
         if (!$fmu) abort(403);
 
         $question = Question::where('id', $questionId)
-            ->where('form_id', $fmu->forms()->select('id'))
+            ->whereIn('form_id', $fmu->forms()->select('id')->pluck('id')->toArray())
             ->firstOrFail();
 
         $validated = $request->validate($this->optionsRule() + [
@@ -74,7 +74,7 @@ class QuestionController extends Controller
             'is_required' => (bool)($validated['is_required'] ?? false),
         ]);
 
-        return back()->with('success', 'سوال به‌روزرسانی شد');
+        return response()->json(['success' => true]);
     }
 
     public function destroy(int $questionId)
@@ -83,7 +83,7 @@ class QuestionController extends Controller
         if (!$fmu) abort(403);
 
         $question = Question::where('id', $questionId)
-            ->where('form_id', $fmu->forms()->select('id'))
+            ->whereIn('form_id', $fmu->forms()->select('id')->pluck('id')->toArray())
             ->firstOrFail();
 
         $question->delete();
@@ -97,7 +97,7 @@ class QuestionController extends Controller
         if (!$fmu) abort(403);
 
         $question = Question::where('id', $questionId)
-            ->where('form_id', $fmu->forms()->select('id'))
+            ->whereIn('form_id', $fmu->forms()->select('id')->pluck('id')->toArray())
             ->firstOrFail();
 
         $question->duplicate(
@@ -113,7 +113,7 @@ class QuestionController extends Controller
         if (!$fmu) abort(403);
 
         $question = Question::where('id', $questionId)
-            ->where('form_id', $fmu->forms()->select('id'))
+            ->whereIn('form_id', $fmu->forms()->select('id')->pluck('id')->toArray())
             ->firstOrFail();
 
         $question->moveTo($request->integer('position', $question->order));
@@ -130,7 +130,7 @@ class QuestionController extends Controller
         if (!$fmu) abort(403);
 
         $question = Question::where('id', $questionId)
-            ->where('form_id', $fmu->forms()->select('id'))
+            ->whereIn('form_id', $fmu->forms()->select('id')->pluck('id')->toArray())
             ->firstOrFail();
 
         return response()->json([
