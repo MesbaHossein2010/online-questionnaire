@@ -30,7 +30,7 @@
           @foreach($forms as $form)
             <tr>
               <td>{{ $form->title }}</td>
-              <td><code>{{ $form->slug }}</code></td>
+              <td><code>{{ $form->unique_link }}</code></td>
               <td>
                 <span class="badge @if($form->is_active) badge-success @else badge-danger @endif">
                   <span class="status-dot @if($form->is_active) status-dot-open @else status-dot-closed @endif" aria-hidden="true"></span>

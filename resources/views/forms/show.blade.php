@@ -34,6 +34,15 @@
       @case('time')
         @include('components.question-time', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => true])
         @break
+      @case('checkbox')
+        @include('components.question-checkbox', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => true])
+        @break
+      @case('select')
+        @include('components.question-select', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => true])
+        @break
+      @case('priority_rearrange')
+        @include('components.question-priority-rearrange', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => true])
+        @break
       @default
         <div class="question-card">
           <div class="question-header">

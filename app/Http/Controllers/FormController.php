@@ -154,7 +154,7 @@ class FormController extends Controller
             // Header row
             $headers = ['id', 'form_id', 'submitted_at', 'ip', 'user_agent', 'referer', 'completed', 'progress', 'meta'];
             foreach ($questions as $q) {
-                $headers[] = "Q{$q->id} — {$q->title}";
+                $headers[] = "Q{$q->id} — {$q->text}";
             }
             fputcsv($csv, $headers);
 

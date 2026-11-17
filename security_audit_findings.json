@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "file": "app/Http/Controllers/AuthController.php",
+      "lines": "97-106",
+      "severity": "HIGH",
+      "description": "/user endpoint returns full Fmu model JSON including token_hash and password — Fmu model lacks $hidden array to prevent serialization",
+      "fix": "Add protected $hidden = ['password', 'token_hash', 'token_expires_at', 'email_verification_hash']; to Fmu model"
+    },
+    {
+      "file": "app/Http/Controllers/AuthController.php",
+      "lines": "112-130",
+      "severity": "HIGH",
+      "description": "getAuthenticatedUser() loads ALL users with token_hash then iterates with Hash::check() — O(n) bcrypt verification per authenticated request enables DoS",
+      "fix": "Query by email/ID first, or store token lookup index; avoid fetching all users with tokens"
+    },
+    {
+      "file": "app/Http/Middleware/CheckAuth.php",
+      "lines": "30-36",
+      "severity": "HIGH",
+      "description": "CheckAuth middleware uses same O(n) pattern: Fmu::whereNotNull('token_hash')->get()->first(fn => Hash::check()) — DoS vector on every protected request",
+      "fix": "Add email/ID to token cookie or use token prefix lookup; avoid full table scan with bcrypt per request"
+    },
+    {
+      "file": "routes/web.php",
+      "lines": "61-62",
+      "severity": "MEDIUM",
+      "description": "/user and /check-auth endpoints have no rate limiting — only /login has throttle:auth (100/min/IP)",
+      "fix": "Add throttle:auth or dedicated limiter to /user and /check-auth routes"
+    },
+    {
+      "file": "app/Http/Controllers/AuthController.php",
+      "lines": "54",
+      "severity": "MEDIUM",
+      "description": "auth_token cookie Secure flag uses config('session.secure', false) — only secure if SESSION_SECURE_COOKIE=true env var set; logout hardcodes secure=true (inconsistent)",
+      "fix": "Set SESSION_SECURE_COOKIE=true in production .env; align logout cookie secure flag with same config"
+    },
+    {
+      "file": "app/Http/Middleware/SecurityHeaders.php",
+      "lines": "24-26",
+      "severity": "LOW",
+      "description": "HSTS header only added when $request->secure() — first HTTP request won't receive HSTS, allowing potential downgrade",
+      "fix": "Always set HSTS or implement HTTP->HTTPS redirect before middleware runs"
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "49-86",
+      "severity": "MEDIUM",
+      "description": "captureMeta creates submission with unvalidated meta input — arbitrary keys/size stored in JSON column; no schema validation",
+      "fix": "Validate meta structure (whitelist keys, max size) before storing; limit nested depth"
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "124",
+      "severity": "LOW",
+      "description": "publicSubmit stores _meta field directly without validation or size limit — potential storage abuse",
+      "fix": "Validate _meta payload size and structure before DB insert"
+    },
+    {
+      "file": "public/js/question-modal.js",
+      "lines": "218-232",
+      "severity": "LOW",
+      "description": "editQuestion() reads btn.dataset.json but edit.blade.php buttons lack data-edit-question and data-json attributes — dead code path; if attributes added, Choices.js html:true could render HTML from options",
+      "fix": "Either implement data-json on edit buttons with JSON-safe encoding, or remove dead editQuestion code; if keeping, ensure choices.js html:false"
+    }
+  ],
+  "summary": "9 security gaps found: 3 HIGH (token/password exposure in /user endpoint, O(n) bcrypt DoS in AuthController and CheckAuth), 3 MEDIUM (missing rate limits on /user+/check-auth, cookie Secure flag config dependency, captureMeta validation), 3 LOW (HSTS downgrade, _meta storage, dead JS code with potential XSS if re-enabled). Existing SecurityTest.php covers login, dashboard, public forms but NOT the /user JSON endpoint or DoS vectors."
+}

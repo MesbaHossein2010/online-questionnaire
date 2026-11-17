@@ -30,4 +30,18 @@ class Answer extends Model
     {
         return $this->belongsTo(Question::class);
     }
+
+    public function getAnswerAttribute()
+    {
+        $v = $this->answer_value;
+        // Array-cast column: scalars are wrapped as [scalar] on write.
+        // Unwrap single-element arrays so views see the raw value.
+        if (is_array($v) && count($v) === 1 && isset($v[0])) {
+            $first = $v[0];
+            if (!is_array($first) && !is_object($first)) {
+                return $first;
+            }
+        }
+        return $v;
+    }
 }

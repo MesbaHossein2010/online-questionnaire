@@ -52,9 +52,19 @@ class SubmissionController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $validated = $request->validate([
-            'meta' => 'nullable|array',
-        ]);
+        // UI (public-form.js) sends a flat JSON body: { referrer, ua, lang, screen_w, screen_h }.
+        // Accept that flat shape and normalize it into a meta array. Also allow a nested
+        // `meta` object for clients that wrap it, so both paths persist metadata.
+        $meta = $request->input('meta');
+        if (!is_array($meta)) {
+            $meta = collect([
+                'referrer' => $request->input('referrer'),
+                'ua'       => $request->input('ua'),
+                'lang'     => $request->input('lang'),
+                'screen_w' => $request->input('screen_w'),
+                'screen_h' => $request->input('screen_h'),
+            ])->filter()->all();
+        }
 
         // Create or update a submission record with metadata
         // We'll create a minimal submission record with meta only
@@ -64,7 +74,7 @@ class SubmissionController extends Controller
             'ip' => $this->sanitizeIp($request->ip()),
             'user_agent' => $this->sanitizeUserAgent($request->userAgent()),
             'referer' => $this->sanitizeReferer($request->header('referer')),
-            'meta' => $validated['meta'] ?? null,
+            'meta' => $meta ?: null,
             'completed' => 'no',
             'progress' => 0,
         ]);
@@ -116,16 +126,16 @@ class SubmissionController extends Controller
 
             $allAnswered = true;
             foreach ($questions as $question) {
-                $fieldName = 'question_' . $question['id'];
+                $fieldName = 'answers.' . $question['id'];
 
-                if (!array_key_exists($fieldName, $validated)) {
+                if (!data_get($validated, $fieldName)) {
                     if ($question['is_required']) {
                         $allAnswered = false;
                     }
                     continue;
                 }
 
-                $value = $validated[$fieldName];
+                $value = data_get($validated, $fieldName);
                 $answeredCount++;
                 if ($question['is_required']) {
                     $requiredAnswered++;
@@ -222,7 +232,7 @@ class SubmissionController extends Controller
         $rules = [];
 
         foreach ($questions as $q) {
-            $field = 'question_' . $q['id'];
+            $field = 'answers.' . $q['id'];
 
             if ($q['is_required']) {
                 $rules[$field] = 'required';

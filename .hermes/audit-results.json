@@ -1,0 +1,137 @@
+{
+  "bugs": [
+    {
+      "file": "app/Http/Middleware/CheckAuth.php",
+      "lines": "31-36",
+      "severity": "critical",
+      "description": "Inefficient token validation: fetches ALL users with token_hash and iterates in PHP (Fmu::whereNotNull('token_hash')->where('token_expires_at', '>', now())->get()->first(...)). With many users this is O(N) with full table scan. Should query by a token prefix/index or store token identifier."
+    },
+    {
+      "file": "app/Helpers/helpers.php",
+      "lines": "20-25",
+      "severity": "critical",
+      "description": "Duplicate of CheckAuth middleware logic (lines 20-25 identical to CheckAuth lines 31-36). Same O(N) performance problem. Should use the middleware's authenticated user via request()->user() or request()->attribute('fmu')."
+    },
+    {
+      "file": "app/Http/Controllers/FormController.php",
+      "lines": "45",
+      "severity": "high",
+      "description": "Race condition in unique_link generation: 'form-' . $fmu->id . '-' . Str::lower(Str::slug($validated['title'])) . '-' . Str::random(16). Two concurrent requests with same title can generate identical links. DB has unique constraint (migration line 20) but no retry logic - will throw unique violation exception."
+    },
+    {
+      "file": "app/Http/Controllers/QuestionController.php",
+      "lines": "49",
+      "severity": "high",
+      "description": "Race condition in question order: ($form->questions()->max('order') ?? 0) + 1. Concurrent question creation yields duplicate order values. No DB-level unique constraint on (form_id, order)."
+    },
+    {
+      "file": "app/Models/Question.php",
+      "lines": "57-70",
+      "severity": "high",
+      "description": "Race condition in duplicate(): shift queries (lines 64-67) and new question insert are not atomic. Concurrent duplicate/move operations can create gaps or duplicate order values. Needs DB transaction with row locking (SELECT FOR UPDATE)."
+    },
+    {
+      "file": "app/Models/Question.php",
+      "lines": "75-95",
+      "severity": "high",
+      "description": "Race condition in moveTo(): shift queries (lines 87, 90) and order update (line 93-94) not atomic. Concurrent moves cause order corruption. Needs DB transaction with row locking."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "71-80",
+      "severity": "high",
+      "description": "captureMeta() creates a new Submission record on EVERY page load (line 71-80). No deduplication by session/IP. Will create massive amounts of 'no' completed submissions with progress=0. Should use session or cookie to track existing draft submission."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "107-162",
+      "severity": "high",
+      "description": "publicSubmit() creates Submission BEFORE validating all answers (line 118-125). If validation fails after submission insert, orphaned submission remains. Also $allAnswered logic (line 127) only checks required questions but progress uses ALL questions (line 154-156)."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "263-266",
+      "severity": "medium",
+      "description": "Validation rule for radio/select uses 'in:' with implode(',', ...) (line 265). If any option contains a comma, the rule breaks (e.g., 'Option A, B' becomes 'in:Option A, B'). Should use Rule::in($options) instead."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "328-330",
+      "severity": "medium",
+      "description": "sanitizeAnswer() for checkbox/priority_rearrange: if $value is not array, returns [] (line 330). But validation may pass string for array field. Type mismatch silently drops data. Should validate array type before sanitization."
+    },
+    {
+      "file": "app/Http/Controllers/AnalyticsController.php",
+      "lines": "28-35",
+      "severity": "medium",
+      "description": "N+1 queries in index(): multiple separate queries for forms, submissions_count, totalAnswers, active/inactive forms. Should use withCount and aggregate in single queries."
+    },
+    {
+      "file": "app/Http/Controllers/AnalyticsController.php",
+      "lines": "96",
+      "severity": "medium",
+      "description": "show() loads ALL submissions with answers for a form: $form->submissions()->with('answers.question')->get() (line 96). No pagination. Memory exhaustion risk for forms with many submissions."
+    },
+    {
+      "file": "app/Http/Controllers/AnalyticsController.php",
+      "lines": "212-253",
+      "severity": "medium",
+      "description": "export() writes CSV to storage/app/private/ with predictable filename (line 217). No cleanup on exception during streaming (finally block only deletes if !$csvFileSent). If download starts but client disconnects, file persists. Should use response()->streamDownload() instead."
+    },
+    {
+      "file": "app/Http/Controllers/FormController.php",
+      "lines": "149-188",
+      "severity": "medium",
+      "description": "exportCsv() loads all submissions with answers into memory (line 147: ->get()). Then iterates with $sub->answers->firstWhere() (line 176) which is O(N) per question per submission. Should use eager loading with keyBy or query answers per question."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "131-136",
+      "severity": "medium",
+      "description": "Logic error: checks if field exists in $validated (line 131) but $validated only contains fields that PASSED validation. Required fields missing from request would fail validation BEFORE this code runs. The continue (line 135) is dead code for required fields."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "158-161",
+      "severity": "medium",
+      "description": "Progress calculation uses answeredCount/totalQuestions (line 155) but completed uses $allAnswered which only checks required (line 127, 159). Inconsistent: form with 10 questions, 5 required, user answers 5 required + 2 optional = 70% progress but completed='yes'."
+    },
+    {
+      "file": "database/migrations/2025_12_06_141634_create_fmus_table.php",
+      "lines": "17",
+      "severity": "medium",
+      "description": "email column is nullable() but has unique(). Multiple users can have NULL email (SQLite allows multiple NULLs in unique index). Should be nullable(false) or handle explicitly."
+    },
+    {
+      "file": "database/migrations/2025_12_06_141636_create_forms_table.php",
+      "lines": "20",
+      "severity": "low",
+      "description": "unique_link has unique constraint but no index hint for the where clause in publicShow/publicFill (uses where('unique_link', $uniqueLink)). Should add index (unique implies index in SQLite but explicit is clearer)."
+    },
+    {
+      "file": "routes/web.php",
+      "lines": "85-90",
+      "severity": "low",
+      "description": "Routes for question update/duplicate/move use both GET and POST for same actions (lines 85-90). GET routes for state-changing operations (duplicate, move) violate REST and CSRF protection expectations. Should only use POST/PUT/PATCH/DELETE."
+    },
+    {
+      "file": "routes/web.php",
+      "lines": "81",
+      "severity": "low",
+      "description": "Route '/forms/{form_id}/submissions' uses string parameter but SubmissionController::index expects string $formId (line 179). Should use int type hint or explicit whereNumber constraint."
+    },
+    {
+      "file": "app/Http/Controllers/SubmissionController.php",
+      "lines": "302-307",
+      "severity": "low",
+      "description": "sanitizeReferer() validates URL with filter_var (line 306) but AFTER Str::limit (line 305). Truncation can break valid URL (e.g., 'https://example.com/very/long/path' -> 'https://example.com/very/lo...' fails validation). Should validate first, then truncate."
+    },
+    {
+      "file": "app/Http/Controllers/AnalyticsController.php",
+      "lines": "53-54",
+      "severity": "low",
+      "description": "Star distribution: $starValues map assumes answer_value is array with first element (line 53). But sanitizeAnswer stores star as float (line 322). Works but fragile - type handling inconsistent."
+    }
+  ],
+  "summary": "Audited 10 core files in online-questionnaire Laravel project. Found 21 bugs: 2 critical (O(N) token validation in middleware and helper), 5 high (race conditions in unique_link, question order, duplicate, move; captureMeta creates unlimited draft submissions; publicSubmit creates submission before validation), 8 medium (N+1 queries, memory exhaustion risks, validation rule injection, inconsistent progress logic, CSV export issues), 6 low (nullable unique email, REST violations, type mismatches, URL truncation order). Top priorities: fix token lookup performance, add DB transactions with locking for order operations, prevent captureMeta spam, and fix validation-before-insert in publicSubmit."
+}

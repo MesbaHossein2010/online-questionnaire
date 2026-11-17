@@ -36,8 +36,31 @@ class AnalyticsController extends Controller
         $activeForms = $fmu->forms()->where('is_active', true)->count();
         $inactiveForms = $fmu->forms()->where('is_active', false)->count();
         $completionRate = $totalSubmissions > 0 ? round(($totalAnswers / max($totalSubmissions, 1)) * 100, 1) : 0;
-        $chartByForm = collect(['data' => $forms->map(fn($f) => ['label' => $f->title, 'count' => $f->submissions_count])->values()->all()]);
-        $starDistribution = collect(['data' => [0, 0, 0, 0, 0]]);
+        // UI expects parallel { labels: [...], data: [...] } for Chart.js datasets.
+        $chartByForm = collect([
+            'labels' => $forms->pluck('title')->values()->all(),
+            'data'   => $forms->map(fn($f) => (int)$f->submissions_count)->values()->all(),
+        ]);
+        // Real star distribution across all of this FMU's star answers (1..5).
+        $starQuestionIds = Question::whereIn('form_id', $fmu->forms()->pluck('id'))
+            ->where('type', 'star')
+            ->pluck('id');
+        $starDist = [0, 0, 0, 0, 0];
+        if ($starQuestionIds->isNotEmpty()) {
+            $starValues = Answer::whereIn('question_id', $starQuestionIds)
+                ->whereIn('submission_id', Submission::whereIn('form_id', $fmu->forms()->pluck('id'))->pluck('id'))
+                ->get()
+                ->map(fn($a) => is_array($a->answer_value) ? ($a->answer_value[0] ?? null) : $a->answer_value)
+                ->filter(fn($v) => is_numeric($v));
+            foreach ($starValues as $v) {
+                $i = (int)$v - 1;
+                if ($i >= 0 && $i < 5) $starDist[$i]++;
+            }
+        }
+        $starDistribution = collect([
+            'labels' => ['1', '2', '3', '4', '5'],
+            'data'   => $starDist,
+        ]);
 
         return view('analytics.index', [
             'forms' => $forms,

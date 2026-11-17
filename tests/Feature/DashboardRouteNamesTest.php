@@ -2,17 +2,27 @@
 namespace Tests\Feature;
 
 use App\Models\Fmu;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DashboardRouteNamesTest extends TestCase
 {
+    use RefreshDatabase;
     private string $token;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $fmu = Fmu::where('email', 'me@me.com')->firstOrFail();
+        $fmu = Fmu::factory()->create([
+            'email' => 'me@me.com',
+            'password' => Hash::make('SecurePass123!'),
+        ]);
+        $fmu->forms()->create([
+            'title' => 'Test Form',
+            'unique_link' => 'form-' . $fmu->id . '-test',
+            'is_active' => true,
+        ]);
         $this->token = 'test-' . bin2hex(random_bytes(16));
         $fmu->token_hash = Hash::make($this->token);
         $fmu->token_expires_at = now()->addDays(1);

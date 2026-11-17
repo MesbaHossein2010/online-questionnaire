@@ -28,12 +28,13 @@ class CheckAuth
             return redirect()->route('login');
         }
 
-        $user = Fmu::whereNotNull('token_hash')
+        $users = Fmu::whereNotNull('token_hash')
             ->where('token_expires_at', '>', now())
-            ->get()
-            ->first(function ($u) use ($token) {
-                return Hash::check($token, $u->token_hash);
-            });
+            ->get();
+
+        $user = $users->first(function ($u) use ($token) {
+            return Hash::check($token, $u->token_hash);
+        });
 
         if (!$user) {
             if ($request->expectsJson() || $request->wantsJson()) {

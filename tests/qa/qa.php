@@ -45,7 +45,7 @@ check('FMU token nullable/empty ok', true);
 
 // ── 3. Form fields ──
 echo "\n── 3. Form Model ──\n";
-$form = Form::first();
+$form = Form::whereNotNull('max_time')->first() ?: Form::first();
 check('Form has fmu_id', !empty($form->fmu_id));
 check('Form fmu exists', Fmu::where('id', $form->fmu_id)->exists());
 check('Form has title', !empty($form->title));

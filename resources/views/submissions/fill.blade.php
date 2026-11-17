@@ -49,16 +49,41 @@
         @endphp
 
         <div class="question-slide @if($idx === 0) active @endif" data-qid="{{ $question->id }}">
-            @include('components.question-radio', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-text', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-textarea', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-number', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-email', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-date', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-time', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-star', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-checkbox', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
-            @include('components.question-select', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+            @switch($question->type)
+                @case('radio')
+                    @include('components.question-radio', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('text')
+                    @include('components.question-text', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('textarea')
+                    @include('components.question-textarea', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('number')
+                    @include('components.question-number', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('email')
+                    @include('components.question-email', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('date')
+                    @include('components.question-date', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('time')
+                    @include('components.question-time', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('star')
+                    @include('components.question-star', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('checkbox')
+                    @include('components.question-checkbox', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('select')
+                    @include('components.question-select', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+                @case('priority_rearrange')
+                    @include('components.question-priority-rearrange', ['q' => $q, 'index' => $idx, 'answers' => collect(), 'readonly' => false])
+                    @break
+            @endswitch
         </div>
         @php $idx++; @endphp
     @endforeach

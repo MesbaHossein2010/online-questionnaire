@@ -228,7 +228,7 @@ class SecurityTest extends TestCase
     {
         $this->makeForm();
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => "'; DELETE FROM answers; --",
+            'answers.' . $this->question->id => "'; DELETE FROM answers; --",
             '_token' => csrf_token(),
         ], [], ['auth_token' => $this->token]);
         $this->assertTrue($response->status() === 302 || $response->status() === 422);
@@ -243,7 +243,7 @@ class SecurityTest extends TestCase
         $this->makeForm();
         $xss = '<script>window.xss</script>';
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => $xss,
+            'answers' => [$this->question->id => $xss],
             '_token' => csrf_token(),
         ], [], ['auth_token' => $this->token]);
         $response->assertStatus(302);
@@ -292,7 +292,7 @@ class SecurityTest extends TestCase
     {
         $this->makeForm();
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => 'test answer',
+            'answers' => [$this->question->id => 'test answer'],
             '_token' => csrf_token(),
         ], [], ['auth_token' => $this->token]);
         $response->assertStatus(302);
@@ -306,7 +306,7 @@ class SecurityTest extends TestCase
     {
         $this->makeForm();
         $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => 'answer',
+            'answers' => [$this->question->id => 'answer'],
             '_token' => csrf_token(),
         ], [], ['auth_token' => $this->token]);
         $sub = Submission::where('form_id', $this->form->id)->first();
@@ -385,7 +385,7 @@ class SecurityTest extends TestCase
     {
         $this->makeForm();
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => 'anonymous answer',
+            'answers' => [$this->question->id => 'anonymous answer'],
             '_token' => csrf_token(),
         ]);
         $response->assertStatus(302);
@@ -401,7 +401,7 @@ class SecurityTest extends TestCase
         $last = null;
         for ($i = 0; $i < 35; $i++) {
             $last = $this->post("/forms/{$this->form->unique_link}/submit", [
-                'question_' . $this->question->id => 'a',
+                'answers.' . $this->question->id => 'a',
                 '_token' => csrf_token(),
             ], [], ['REMOTE_ADDR' => '203.0.113.7']);
         }
@@ -432,12 +432,12 @@ class SecurityTest extends TestCase
     {
         $this->makeForm();
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => str_repeat('a', 5001),
+            'answers' => [$this->question->id => str_repeat('a', 5001)],
             '_token' => csrf_token(),
         ]);
         // max:5000 validation => redirect back with errors, not 500
         $response->assertStatus(302);
-        $response->assertSessionHasErrors('question_' . $this->question->id);
+        $response->assertSessionHasErrors('answers.' . $this->question->id);
     }
 
     public function test_star_rating_out_of_range_is_rejected(): void
@@ -445,12 +445,14 @@ class SecurityTest extends TestCase
         $this->makeForm();
         $star = $this->makeQuestion(['type' => 'star', 'text' => 'Rate', 'is_required' => true]);
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => 'x',
-            'question_' . $star->id => '7', // >5 invalid
+            'answers' => [
+                $this->question->id => 'x',
+                $star->id => '7', // >5 invalid
+            ],
             '_token' => csrf_token(),
         ]);
         $response->assertStatus(302);
-        $response->assertSessionHasErrors('question_' . $star->id);
+        $response->assertSessionHasErrors('answers.' . $star->id);
     }
 
     // ============ ELEVATION OF PRIVILEGE ============
@@ -498,7 +500,7 @@ class SecurityTest extends TestCase
     {
         $this->makeForm('form-' . $this->user->id . '-inact-' . \Illuminate\Support\Str::random(6), false);
         $response = $this->post("/forms/{$this->form->unique_link}/submit", [
-            'question_' . $this->question->id => 'nope',
+            'answers.' . $this->question->id => 'nope',
             '_token' => csrf_token(),
         ]);
         $this->assertSame(404, $response->status(), 'inactive form must 404 on submit');
